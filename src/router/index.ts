@@ -709,43 +709,43 @@ const router = createRouter({
   },
 });
 
-router.beforeEach((to, from, next) => {
-  document.title = `${to.meta.pageTitle} | ${import.meta.env.VITE_APP_NAME}`;
+// router.beforeEach((to, from, next) => {
+//   document.title = `${to.meta.pageTitle} | ${import.meta.env.VITE_APP_NAME}`;
 
-  const token = localStorage.getItem("authToken");
-  const role = localStorage.getItem("role");
+//   const token = localStorage.getItem("authToken");
+//   const role = localStorage.getItem("role");
 
-  const restrictedRoutes = new Set([
-    "apps-admins-add",
-    "apps-admins-all",
-    "apps-roles-all",
-    "apps-admins-addRole",
-    "apps-admins-updateRole",
-  ]);
+//   const restrictedRoutes = new Set([
+//     "apps-admins-add",
+//     "apps-admins-all",
+//     "apps-roles-all",
+//     "apps-admins-addRole",
+//     "apps-admins-updateRole",
+//   ]);
 
-  if (token) {
-    // Prevent authenticated users from visiting the sign-in page
-    if (to.name === "sign-in") {
-      return next({ name: "dashboard" });
-    }
+//   if (token) {
+//     // Prevent authenticated users from visiting the sign-in page
+//     if (to.name === "sign-in") {
+//       return next({ name: "dashboard" });
+//     }
 
-    // Ensure to.name is a valid string before checking against the set
-    if (
-      to.name &&
-      restrictedRoutes.has(to.name.toString()) &&
-      role !== "superadmin"
-    ) {
-      return next({ name: "dashboard" });
-    }
+//     // Ensure to.name is a valid string before checking against the set
+//     if (
+//       to.name &&
+//       restrictedRoutes.has(to.name.toString()) &&
+//       role !== "superadmin"
+//     ) {
+//       return next({ name: "dashboard" });
+//     }
 
-    return next(); // Proceed if no restrictions apply
-  } else {
-    // Avoid redirecting to sign-in if already there
-    if (to.name === "sign-in") {
-      return next();
-    }
-    return next({ name: "sign-in" }); // Redirect to sign-in for other routes
-  }
-});
+//     return next(); // Proceed if no restrictions apply
+//   } else {
+//     // Avoid redirecting to sign-in if already there
+//     if (to.name === "sign-in") {
+//       return next();
+//     }
+//     return next({ name: "sign-in" }); // Redirect to sign-in for other routes
+//   }
+// });
 
 export default router;
