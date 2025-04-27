@@ -107,7 +107,7 @@ import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
-import { useAuthStore } from "@/router/auth.js";
+// import { useAuthStore } from "@/stores/auth.js";
 
 const dataLogin = ref({
   email: "",
