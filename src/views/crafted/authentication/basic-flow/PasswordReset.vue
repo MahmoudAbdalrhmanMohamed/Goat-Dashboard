@@ -71,7 +71,7 @@
 <script lang="ts">
 import { defineComponent, ref } from "vue";
 import { ErrorMessage, Field, Form as VForm } from "vee-validate";
-import { useAuthStore } from "@/stores/auth.hs";
+import { useAuthStore } from "@/stores/auth.js";
 import * as Yup from "yup";
 import Swal from "sweetalert2/dist/sweetalert2.js";
 
