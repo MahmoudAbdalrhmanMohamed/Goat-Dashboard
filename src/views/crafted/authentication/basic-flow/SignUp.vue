@@ -227,7 +227,7 @@ import { getAssetPath } from "@/core/helpers/assets";
 import { defineComponent, nextTick, onMounted, ref } from "vue";
 import { ErrorMessage, Field, Form as VForm } from "vee-validate";
 import * as Yup from "yup";
-import { useAuthStore, type User } from "@/stores/auth.hs";
+import { useAuthStore, type User } from "@/stores/auth.js";
 import { useRouter } from "vue-router";
 import { PasswordMeterComponent } from "@/assets/ts/components";
 import Swal from "sweetalert2/dist/sweetalert2.js";
