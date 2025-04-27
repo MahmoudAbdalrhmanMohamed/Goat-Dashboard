@@ -9,7 +9,7 @@
       <div class="menu-content d-flex align-items-center px-3">
         <!--begin::Avatar-->
         <div class="symbol symbol-50px me-5">
-          <img v-if="dataVal" alt="Logo" :src="dataVal.image" />
+          <img v-if="dataVal?.image" alt="Logo" :src="dataVal.image" />
           <img
             v-else
             src="/media/temp.webp"
@@ -206,3 +206,8 @@ const countries = {
 const currentLanguage = computed(() => locale.value);
 const currentLangugeLocale = computed(() => countries[locale.value]);
 </script>
+<style scoped>
+.menu {
+  z-index: 9999 !important;
+}
+</style>

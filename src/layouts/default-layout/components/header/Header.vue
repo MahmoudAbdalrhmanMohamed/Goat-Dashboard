@@ -27,12 +27,12 @@
         <router-link to="/dashboard" class="d-flex align-items-center">
           <img
             alt="Logo"
-            :src="getAssetPath('media/logos/demo3.svg')"
+            :src="getAssetPath('./logo.svg')"
             class="theme-light-show h-20px"
           />
           <img
             alt="Logo"
-            :src="getAssetPath('media/logos/demo3-dark.svg')"
+            :src="getAssetPath('./logo.svg')"
             class="theme-dark-show h-20px"
           />
         </router-link>

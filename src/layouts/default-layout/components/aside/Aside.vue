@@ -8,7 +8,7 @@
     data-kt-drawer-activate="{default: true, lg: false}"
     data-kt-drawer-overlay="true"
     data-kt-drawer-width="{default:'200px', '300px': '250px'}"
-    data-kt-drawer-direction="start"
+    :data-kt-drawer-direction="locale === 'en' ? 'start' : 'end'"
     data-kt-drawer-toggle="#kt_aside_toggle"
   >
     <!--begin::Aside logo-->
@@ -17,12 +17,12 @@
       <router-link to="/dashboard">
         <img
           alt="Logo"
-          :src="getAssetPath('media/logos/demo3.svg')"
+          :src="getAssetPath('./logo.svg')"
           class="h-20px logo theme-light-show"
         />
         <img
           alt="Logo"
-          :src="getAssetPath('media/logos/demo3-dark.svg')"
+          :src="getAssetPath('./logo.svg')"
           class="h-20px logo theme-dark-show"
         />
       </router-link>
@@ -43,13 +43,13 @@
         <!--begin::Wrapper-->
         <div class="d-flex align-items-center">
           <!--begin::Avatar-->
-          <div class="symbol symbol-circle symbol-40px">
+          <div class="symbol mx-2 symbol-circle symbol-40px">
             <img :src="getAssetPath('media/avatars/300-1.jpg')" alt="photo" />
           </div>
           <!--end::Avatar-->
 
           <!--begin::User info-->
-          <div class="ms-2">
+          <div class="">
             <!--begin::Name-->
             <a
               href="#"
@@ -108,12 +108,13 @@ export default defineComponent({
     darkLogo: String,
   },
   setup() {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
 
     return {
       asideTheme,
       t,
       getAssetPath,
+      locale,
     };
   },
 });

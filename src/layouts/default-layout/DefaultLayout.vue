@@ -18,7 +18,10 @@
           :lightLogo="themeLightLogo"
           :darkLogo="themeDarkLogo"
         />
-        <div class="content flex-row-fluid" id="kt_content_container">
+        <div
+          class="content flex-row-fluid mt-8 md:mt-0"
+          id="kt_content_container"
+        >
           <router-view />
         </div>
 
@@ -28,7 +31,15 @@
       <KTFooter />
     </div>
   </div>
+  <!-- end:: Body -->
   <KTScrollTop />
+  <KTMessengerDrawer />
+  <KTActivityDrawer />
+  <KTCreateApp />
+  <KTInviteFriendsModal />
+
+  <!-- <KTToolbarButtons /> -->
+  <KTHelpDrawer />
 </template>
 
 <script lang="ts">

@@ -231,17 +231,16 @@ watch(locale, fetching);
 </script>
 
 <style scoped>
-/* Profile detail item styling */
+/*
 .profile-detail-item {
   @apply mb-2;
 }
 
-/* Modern button styles */
+
 .btn {
   @apply py-3 px-6 rounded-lg font-medium cursor-pointer transition-all flex items-center justify-center gap-2;
 }
 
-/* Button variants */
 .btn-accept {
   @apply bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-md hover:shadow-lg hover:translate-y-[-2px] active:translate-y-0;
 }
@@ -250,7 +249,6 @@ watch(locale, fetching);
   @apply bg-gradient-to-r from-rose-500 to-red-500 text-white shadow-md hover:shadow-lg hover:translate-y-[-2px] active:translate-y-0;
 }
 
-/* Transition effects */
 .btn i {
   @apply transition-transform;
 }
@@ -258,6 +256,7 @@ watch(locale, fetching);
 .btn:hover i {
   @apply transform scale-110;
 }
+*/
 
 /* Animation keyframes */
 @keyframes fadeIn {
