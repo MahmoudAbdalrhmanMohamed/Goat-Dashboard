@@ -54,28 +54,13 @@
       >
         <!-- Photo Column -->
         <template v-slot:video="{ row: user }">
-          <video
-            ref="test"
-            src="https://youtu.be/37zZQzjM0O4?si=bEFta009SfpatdHb"
-            class="w-[100px] h-[100px]"
-            loop
-            preload="metadata"
-            loading="eager"
-            fetchpriority="high"
-          ></video>
-          <!-- <iframe
-            width="100"
-            height="100"
-            src="https://www.youtube.com/embed/37zZQzjM0O4?list=RD37zZQzjM0O4"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe> -->
-        </template>
-        <!-- Name Column -->
-        <template v-slot:thumbnail="{ row: user }">
-          {{ user.thumbnail }}
+          <hls-player
+            :src="
+              user?.video
+                ? user.video
+                : `https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8`
+            "
+          />
         </template>
         <!-- Email Column -->
         <template v-slot:created_at="{ row: user }">
@@ -166,12 +151,7 @@ const tableHeader = ref([
     sortEnabled: false,
     columnWidth: 135,
   },
-  {
-    columnName: "thumbnail",
-    columnLabel: "thumbnail",
-    sortEnabled: true,
-    columnWidth: 200,
-  },
+
   {
     columnName: "created_at",
     columnLabel: "created_at",

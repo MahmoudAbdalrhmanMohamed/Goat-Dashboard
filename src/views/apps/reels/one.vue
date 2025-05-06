@@ -52,7 +52,7 @@
           </div>
 
           <!-- Collapsible Details Content -->
-          <div v-show="isDetailsOpen" class="transition-all duration-300">
+          <div v-show="isDetailsOpen" class="transition-all mb-8 duration-300">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <!-- Profile Detail Item -->
               <div class="profile-detail-item">
@@ -151,7 +151,13 @@
               </div>
             </div>
           </div>
-          <hls-player src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+          <hls-player
+            :src="
+              dataToShow?.hls_url
+                ? dataToShow.hls_url
+                : `https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8`
+            "
+          />
         </div>
       </div>
     </div>
@@ -231,33 +237,6 @@ watch(locale, fetching);
 </script>
 
 <style scoped>
-/*
-.profile-detail-item {
-  @apply mb-2;
-}
-
-
-.btn {
-  @apply py-3 px-6 rounded-lg font-medium cursor-pointer transition-all flex items-center justify-center gap-2;
-}
-
-.btn-accept {
-  @apply bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-md hover:shadow-lg hover:translate-y-[-2px] active:translate-y-0;
-}
-
-.btn-reject {
-  @apply bg-gradient-to-r from-rose-500 to-red-500 text-white shadow-md hover:shadow-lg hover:translate-y-[-2px] active:translate-y-0;
-}
-
-.btn i {
-  @apply transition-transform;
-}
-
-.btn:hover i {
-  @apply transform scale-110;
-}
-*/
-
 /* Animation keyframes */
 @keyframes fadeIn {
   0% {
@@ -272,5 +251,98 @@ watch(locale, fetching);
 
 .fade-in {
   animation: fadeIn 0.3s ease-in-out;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Gradient animation */
+.btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    45deg,
+    transparent 50%,
+    rgba(255, 255, 255, 0.2) 50%
+  );
+  background-size: 200% 200%;
+  transition: background-position 0.5s ease;
+  z-index: 1;
+  border-radius: 12px;
+}
+
+.btn:hover::before {
+  background-position: -100% -100%;
+}
+
+/* Accept button */
+.btn-accept {
+  background: linear-gradient(135deg, #4caf50, #81c784);
+  color: white;
+  box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
+  position: relative;
+  z-index: 2;
+}
+
+.btn-accept:hover {
+  background: linear-gradient(135deg, #81c784, #4caf50);
+  box-shadow: 0 6px 12px rgba(76, 175, 80, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-accept:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
+}
+
+/* Reject button */
+.btn-reject {
+  background: linear-gradient(135deg, #f44336, #e57373);
+  color: white;
+  box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
+  position: relative;
+  z-index: 2;
+}
+
+.btn-reject:hover {
+  background: linear-gradient(135deg, #e57373, #f44336);
+  box-shadow: 0 6px 12px rgba(244, 67, 54, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-reject:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
+}
+
+/* Icon styles */
+.btn i {
+  font-size: 16px;
+  transition:
+    transform 0.3s ease,
+    color 0.3s ease;
+  color: white; /* Set icon color to white */
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5); /* Add a subtle glow */
+}
+
+/* Icon animation on hover */
+.btn:hover i {
+  transform: scale(1.2);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.8); /* Increase glow on hover */
 }
 </style>

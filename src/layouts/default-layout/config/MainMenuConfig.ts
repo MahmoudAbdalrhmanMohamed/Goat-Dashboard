@@ -77,7 +77,7 @@ const MainMenuConfig: Array<MenuItem> = [
   },
   {
     heading: "users",
-    route: "/users",
+    route: "/users/users",
     keenthemesIcon: "abstract-28",
     bootstrapIcon: "abstract-27",
     sub: [

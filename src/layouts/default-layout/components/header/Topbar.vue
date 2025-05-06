@@ -2,27 +2,27 @@
   <!--begin::Toolbar wrapper-->
   <div class="d-flex align-items-center flex-shrink-0">
     <!--begin::Search-->
-    <div class="d-flex align-items-stretch ms-1 ms-lg-3">
+    <!-- <div class="d-flex align-items-stretch ms-1 ms-lg-3">
       <KTSearch></KTSearch>
-    </div>
+    </div> -->
     <!--end::Search-->
 
     <!--begin::Activities-->
-    <div class="d-flex align-items-center ms-3 ms-lg-4">
-      <!--begin::drawer toggle-->
+    <!-- <div class="d-flex align-items-center ms-3 ms-lg-4">
+     
       <div
         class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px position-relative"
         id="kt_activities_toggle"
       >
         <KTIcon icon-name="notification-bing" icon-class="fs-1" />
       </div>
-      <!--end::drawer toggle-->
-    </div>
+      
+    </div> -->
     <!--end::Activities-->
 
     <!--begin::Chat-->
-    <div class="d-flex align-items-center ms-3 ms-lg-4">
-      <!--begin::Menu wrapper-->
+    <!-- <div class="d-flex align-items-center ms-3 ms-lg-4">
+    
       <div
         class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px position-relative"
         id="kt_drawer_chat_toggle"
@@ -34,8 +34,8 @@
         >
         </span>
       </div>
-      <!--end::Menu wrapper-->
-    </div>
+     
+    </div> -->
     <!--end::Chat-->
 
     <!--begin::Theme mode-->
@@ -62,7 +62,7 @@
     <div class="d-flex align-items-center ms-3 ms-lg-4 d-xxl-none">
       <button
         class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px2"
-        id="kt_sidebar_toggler"
+        id="kt_aside_toggle"
       >
         <KTIcon icon-name="setting-2" icon-class="fs-1" />
       </button>
