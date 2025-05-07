@@ -299,7 +299,7 @@
                       <span
                         :style="{
                           backgroundImage: `url(${getAssetPath(
-                            '/media/illustrations/sketchy-1/1.png'
+                            '/media/illustrations/sketchy-1/1.png',
                           )})`,
                         }"
                         class="d-block h-200px w-100 bgi-no-repeat bgi-size-contain bgi-position-center"
@@ -329,7 +329,7 @@
                       <span
                         :style="{
                           backgroundImage: `url(${getAssetPath(
-                            '/media/illustrations/sigma-1/1.png'
+                            '/media/illustrations/sigma-1/1.png',
                           )})`,
                         }"
                         class="d-block h-200px w-100 bgi-no-repeat bgi-size-contain bgi-position-center"
@@ -359,7 +359,7 @@
                       <span
                         :style="{
                           backgroundImage: `url(${getAssetPath(
-                            '/media/illustrations/dozzy-1/1.png'
+                            '/media/illustrations/dozzy-1/1.png',
                           )})`,
                         }"
                         class="d-block h-200px w-100 bgi-no-repeat bgi-size-contain bgi-position-center"
@@ -389,7 +389,7 @@
                       <span
                         :style="{
                           backgroundImage: `url(${getAssetPath(
-                            '/media/illustrations/unitedpalms-1/1.png'
+                            '/media/illustrations/unitedpalms-1/1.png',
                           )})`,
                         }"
                         class="d-block h-200px w-100 bgi-no-repeat bgi-size-contain bgi-position-center"
@@ -585,7 +585,7 @@ export default defineComponent({
     onMounted(() => {
       // set the tab from previous
       tabIndex.value = parseInt(
-        localStorage.getItem(LS_BUILDER_TAB_NAME) || "0"
+        localStorage.getItem(LS_BUILDER_TAB_NAME) || "0",
       );
     });
 
@@ -606,6 +606,7 @@ export default defineComponent({
      */
     const setActiveTab = (event: any) => {
       tabIndex.value = parseInt(event.target.getAttribute("data-tab-index"));
+
       // keep active tab
       localStorage.setItem(LS_BUILDER_TAB_NAME, tabIndex.value.toString());
     };
