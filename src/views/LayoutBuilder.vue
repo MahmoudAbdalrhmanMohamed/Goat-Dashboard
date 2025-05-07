@@ -605,6 +605,7 @@ export default defineComponent({
      * @param event
      */
     const setActiveTab = (event: any) => {
+      console.log(event);
       tabIndex.value = parseInt(event.target.getAttribute("data-tab-index"));
 
       // keep active tab
