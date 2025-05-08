@@ -1,44 +1,6 @@
 <template>
   <!--begin::Toolbar wrapper-->
   <div class="d-flex align-items-center flex-shrink-0">
-    <!--begin::Search-->
-    <!-- <div class="d-flex align-items-stretch ms-1 ms-lg-3">
-      <KTSearch></KTSearch>
-    </div> -->
-    <!--end::Search-->
-
-    <!--begin::Activities-->
-    <!-- <div class="d-flex align-items-center ms-3 ms-lg-4">
-     
-      <div
-        class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px position-relative"
-        id="kt_activities_toggle"
-      >
-        <KTIcon icon-name="notification-bing" icon-class="fs-1" />
-      </div>
-      
-    </div> -->
-    <!--end::Activities-->
-
-    <!--begin::Chat-->
-    <!-- <div class="d-flex align-items-center ms-3 ms-lg-4">
-    
-      <div
-        class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px position-relative"
-        id="kt_drawer_chat_toggle"
-      >
-        <KTIcon icon-name="message-text-2" icon-class="fs-1" />
-
-        <span
-          class="bullet bullet-dot bg-success h-6px w-6px position-absolute translate-middle top-0 start-50 animation-blink"
-        >
-        </span>
-      </div>
-     
-    </div> -->
-    <!--end::Chat-->
-
-    <!--begin::Theme mode-->
     <div class="d-flex align-items-center ms-3 ms-lg-4">
       <!--begin::Menu toggle-->
       <a
@@ -59,7 +21,7 @@
     </div>
     <!--end::Theme mode-->
 
-    <div class="d-flex align-items-center ms-3 ms-lg-4 d-xxl-none">
+    <div class="align-items-center ms-3 ms-lg-4 d-xxl-none lg:hidden flex">
       <button
         class="btn btn-icon btn-color-gray-700 btn-active-color-primary btn-outline w-40px h-40px2"
         id="kt_aside_toggle"

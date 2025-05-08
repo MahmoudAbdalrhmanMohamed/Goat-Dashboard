@@ -3,109 +3,43 @@
   <div class="flex flex-col">
     <!--begin::Sidebar-->
     <div v-if="dataToShow" class="flex-column flex-lg-row-auto w-full mb-10">
-      <!--begin::Card-->
-      <div class="card mb-5 mb-xl-8">
-        <!--begin::Card body-->
-        <div class="card-body pt-15">
-          <!--begin::Summary-->
-          <div class="d-flex flex-center flex-column mb-5">
-            <!--begin::Avatar-->
-            <router-link
-              :to="`/users/${dataToShow.user.id}`"
-              class="symbol symbol-100px symbol-circle mb-7"
-            >
-              <img
-                :src="`/media/temp.webp`"
-                alt="image"
-                class="rounded-full w-[100px] h-[100px]"
-              />
-            </router-link>
-            <!--end::Avatar-->
-
-            <!--begin::Name-->
-            <router-link
-              :to="`/users/${dataToShow.user.id}`"
-              class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"
-            >
-              {{ dataToShow.user.username }}
-            </router-link>
-          </div>
-          <!--end::Summary-->
-
-          <!--begin::Details toggle-->
-          <div class="d-flex flex-stack fs-4 py-3">
-            <div
-              class="fw-bold rotate collapsible"
-              role="button"
-              @click="toggleDetails"
-            >
-              {{ $t("details") }}
-              <span class="ms-2" :class="{ 'rotate-180': isDetailsOpen }">
-                <KTIcon icon-name="down" icon-class="fs-3" />
-              </span>
-            </div>
-          </div>
-          <!--end::Details toggle-->
-
-          <!--begin::Details content-->
-          <div v-if="isDetailsOpen" id="kt_comic_user_details">
-            <div class="py-5 fs-6">
-              <!--begin::Badge-->
-
-              <!--end::Badge-->
-
-              <div class="fw-bold mt-5">{{ $t("account_id") }}</div>
-              <div class="text-gray-600">ID-{{ dataToShow.id }}</div>
-
-              <!-- <div class="fw-bold mt-5">{{ $t("language") }}</div>
-              <div class="text-gray-600">
-                {{ dataToShow.language_code === "ar" ? "العربية" : "English" }}
-              </div> -->
-
-              <div class="fw-bold mt-5">{{ $t("type") }}</div>
-              <div class="text-gray-600">{{ dataToShow.type }}</div>
-              <div class="fw-bold mt-5">{{ $t("description") }}</div>
-              <div class="text-gray-600">{{ dataToShow.description }}</div>
-              <div class="fw-bold mt-5">{{ $t("created_at") }}</div>
-              <div class="text-gray-600">{{ dataToShow.created_at }}</div>
-
-              <div class="fw-bold mt-5">{{ $t("status") }}</div>
-              <div
-                class="rounded p-2 w-fit text-white"
-                :class="
-                  dataToShow.status === 'resolved'
-                    ? 'bg-green-500'
-                    : dataToShow.status === 'pending'
-                      ? 'bg-yellow-500'
-                      : 'bg-blue-500'
-                "
-              >
-                {{ dataToShow.status }}
-              </div>
-            </div>
-          </div>
-          <!--end::Details content-->
-
-          <!--begin::Accept/Reject Buttons-->
-          <div class="flex items-center w-full mt-5">
-            <button
-              class="btn btn-accept me-2 w-full"
-              @click="acceptRequest(dataToShow.id)"
-            >
-              <i class="fas fa-check-circle me-2 pulse-icon"></i>
-              {{ $t("resolved") }}
-            </button>
-            <button
-              class="btn btn-reject w-full"
-              @click="rejectRequest(dataToShow.id)"
-            >
-              <i class="fas fa-times-circle me-2 pulse-icon"></i>
-              {{ $t("delete") }}
-            </button>
-          </div>
-          <!--end::Accept/Reject Buttons-->
-        </div>
-        <!--end::Card body-->
+      <h1 class="text-4xl text-center">{{ dataToShow.month }}</h1>
+      <div
+        class="grid mt-8 grid-cols-1 sm:grid-cols-2 gap-5 xl:gap-10 mb-5 xl:mb-10"
+      >
+        <Widget11V2
+          :usersCount="dataToShow.user.username"
+          :description="$t('user')"
+          bgColor="#1f6f78"
+          className="h-full pb-24"
+          tanslated="translated"
+        />
+        <Widget11
+          :usersCount="dataToShow.reporter.username"
+          :description="$t('reporter')"
+          tanslated="translated"
+          bgColor="#430f58"
+          className="h-full pb-24"
+        />
+        <!-- Card 3 -->
+        <Widget1
+          :usersCount="dataToShow.type"
+          :description="$t('type')"
+          bgColor="#F1416C"
+          :bgImage="getAssetPath('media/patterns/vector-1.png')"
+          className="h-full pb-24"
+        />
+        <!-- Card 4 -->
+        <Widget111
+          :usersCount="dataToShow.status"
+          :description="$t('status')"
+          className="h-full pb-24"
+        />
+        <Widget112
+          :usersCount="dataToShow.created_at"
+          :description="$t('created_at')"
+          className="h-full pb-24"
+        />
       </div>
       <!--end::Card-->
     </div>
@@ -114,23 +48,21 @@
     <div v-else class="w-full h-screen grid place-items-center">
       <span class="loader"></span>
     </div>
-    <div class="tab-content" id="myTabContent">
-      <!--begin:::Tab pane-->
-      <div
-        v-if="dataToShow"
-        class="tab-pane fade show active"
-        id="kt_comic_user_overview_tab"
-        role="tabpanel"
-      ></div>
-    </div>
   </div>
 </template>
 
 <script setup>
+import { getAssetPath } from "@/core/helpers/assets";
+
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
 import { useRoute, useRouter } from "vue-router";
+import Widget11V2 from "@/components/dashboard-default-widgets/Widget1Progress2.vue";
+import Widget1 from "@/components/dashboard-default-widgets/Widget1 copy.vue";
+import Widget111 from "@/components/dashboard-default-widgets/Widget111.vue";
+import Widget112 from "@/components/dashboard-default-widgets/Widget112.vue";
+import Widget11 from "@/components/dashboard-default-widgets/Widget1Progress.vue";
 
 const router = useRouter();
 
@@ -146,136 +78,6 @@ const toggleDetails = () => {
 const dataToShow = ref();
 
 const route = useRoute();
-
-// Accept Request
-const acceptRequest = async (id) => {
-  const confirmResult = await Swal.fire({
-    title: "Are you sure?",
-    text: "You are about to resolved this report.",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Yes, approve it!",
-    cancelButtonText: "No, cancel!",
-    customClass: {
-      confirmButton: "btn btn-success",
-      cancelButton: "btn btn-secondary",
-    },
-  });
-
-  if (confirmResult.isConfirmed) {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id}/resolved`,
-        {
-          method: "PATCH",
-          headers: {
-            "X-localization": locale.value,
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        // Handle backend error
-        Swal.fire({
-          title: "Error!",
-          text: data.message || "Failed to approve the request.",
-          icon: "error",
-          confirmButtonText: "OK",
-          customClass: { confirmButton: "btn btn-primary" },
-        });
-        return;
-      }
-
-      console.log("Request approved:", data);
-      fetchData(); // Refresh the data
-
-      Swal.fire({
-        title: "Approved!",
-        text: "The reports request has been resolved successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    } catch (error) {
-      console.error("Error approving request:", error);
-      Swal.fire({
-        title: "Error!",
-        text: "An unexpected error occurred while approving the request.",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    }
-  }
-};
-
-// Reject Request
-const rejectRequest = async (id) => {
-  const confirmResult = await Swal.fire({
-    title: "Are you sure?",
-    text: "You are about to delete this report.",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: "Yes!",
-    cancelButtonText: "No, cancel!",
-    customClass: {
-      confirmButton: "btn btn-danger",
-      cancelButton: "btn btn-secondary",
-    },
-  });
-
-  if (confirmResult.isConfirmed) {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "X-localization": locale.value,
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        // Handle backend error
-        Swal.fire({
-          title: "Error!",
-          text: data.message || "Failed to delete the request.",
-          icon: "error",
-          confirmButtonText: "OK",
-          customClass: { confirmButton: "btn btn-primary" },
-        });
-        return;
-      }
-
-      console.log("Request delete:", data);
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The report request has been Deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-      router.replace("/apps/reports");
-    } catch (error) {
-      console.error("Error Deleted request:", error);
-      Swal.fire({
-        title: "Error!",
-        text: "An unexpected error occurred while Deleted the request.",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    }
-  }
-};
 
 // Fetch data from API
 const fetchData = async () => {
@@ -303,6 +105,7 @@ const fetchData = async () => {
   }
 };
 
+//test
 fetchData();
 </script>
 

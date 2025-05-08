@@ -39,3 +39,4 @@ export const useConfigStore = defineStore("config", () => {
     overrideLayoutConfig,
   };
 });
+

@@ -2,6 +2,11 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    exportToExcel: "exportToExcel",
+    reporter: "reporter",
+    searchReports: "search Reports",
+    markAsResolved: "mark As Resolved",
+    rejectReport: "Reject Report",
     current_team: "Current Team",
     position: "Position",
     hide: "Hide",
@@ -639,6 +644,11 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    exportToExcel: "تصدير إلى إكسل",
+    reporter: "المبلّغ",
+    searchReports: "البحث في البلاغات",
+    markAsResolved: "وضع علامة كمحلول",
+    rejectReport: "رفض البلاغ",
     current_team: "الفريق الحالي",
     position: "المنصب",
     hide: "إخفاء",

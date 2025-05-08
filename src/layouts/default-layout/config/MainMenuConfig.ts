@@ -75,6 +75,39 @@ const MainMenuConfig: Array<MenuItem> = [
       },
     ],
   },
+
+  {
+    sectionTitle: "reports",
+    route: "/reports",
+    keenthemesIcon: "abstract-24",
+    bootstrapIcon: "abstract-24",
+    pages: [
+      {
+        sectionTitle: "reports",
+        route: "/reports",
+        keenthemesIcon: "abstract-24",
+        bootstrapIcon: "abstract-24",
+        sub: [
+          {
+            heading: "reports",
+            route: "/apps/reports/all",
+          },
+        ],
+      },
+      {
+        sectionTitle: "messages",
+        route: "/messages",
+        keenthemesIcon: "abstract-23",
+        bootstrapIcon: "abstract-23",
+        sub: [
+          {
+            heading: "messages",
+            route: "/apps/messages/all",
+          },
+        ],
+      },
+    ],
+  },
   {
     heading: "users",
     route: "/users/users",

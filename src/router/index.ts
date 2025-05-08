@@ -217,33 +217,33 @@ const routes: Array<RouteRecordRaw> = [
           breadcrumbs: ["Apps"],
         },
       },
-      {
-        path: "/apps/chat/private-chat",
-        name: "apps-private-chat",
-        component: () => import("@/views/apps/chat/Chat.vue"),
-        meta: {
-          pageTitle: "Private Chat",
-          breadcrumbs: ["Apps", "Chat"],
-        },
-      },
-      {
-        path: "/apps/chat/group-chat",
-        name: "apps-group-chat",
-        component: () => import("@/views/apps/chat/Chat.vue"),
-        meta: {
-          pageTitle: "Group Chat",
-          breadcrumbs: ["Apps", "Chat"],
-        },
-      },
-      {
-        path: "/apps/chat/drawer-chat",
-        name: "apps-drawer-chat",
-        component: () => import("@/views/apps/chat/DrawerChat.vue"),
-        meta: {
-          pageTitle: "Drawer Chat",
-          breadcrumbs: ["Apps", "Chat"],
-        },
-      },
+      // {
+      //   path: "/apps/chat/private-chat",
+      //   name: "apps-private-chat",
+      //   component: () => import("@/views/apps/chat/Chat.vue"),
+      //   meta: {
+      //     pageTitle: "Private Chat",
+      //     breadcrumbs: ["Apps", "Chat"],
+      //   },
+      // },
+      // {
+      //   path: "/apps/chat/group-chat",
+      //   name: "apps-group-chat",
+      //   component: () => import("@/views/apps/chat/Chat.vue"),
+      //   meta: {
+      //     pageTitle: "Group Chat",
+      //     breadcrumbs: ["Apps", "Chat"],
+      //   },
+      // },
+      // {
+      //   path: "/apps/chat/drawer-chat",
+      //   name: "apps-drawer-chat",
+      //   component: () => import("@/views/apps/chat/DrawerChat.vue"),
+      //   meta: {
+      //     pageTitle: "Drawer Chat",
+      //     breadcrumbs: ["Apps", "Chat"],
+      //   },
+      // },
       {
         path: "/crafted/modals/general/invite-friends",
         name: "modals-general-invite-friends",
@@ -403,6 +403,45 @@ const routes: Array<RouteRecordRaw> = [
           breadcrumbs: ["Crafted", "Widgets"],
         },
       },
+
+      {
+        path: "/apps/messages/all",
+        name: "apps-messages",
+        component: () => import("@/views/apps/messages/show.vue"),
+        meta: {
+          pageTitle: "messages",
+          breadcrumbs: ["forms", "messages"],
+        },
+      },
+      {
+        path: "/apps/reports/all",
+        name: "apps-contacts",
+        component: () =>
+          import("@/views/apps/contacts/PublishersComponent.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts"],
+        },
+      },
+      {
+        path: "/forms/contacts/:id",
+        name: "apps-contacts-one",
+        component: () => import("@/views/apps/contacts/ContactUser.vue"),
+        meta: {
+          pageTitle: "contacts",
+          breadcrumbs: ["forms", "contacts", "one"],
+        },
+      },
+
+      {
+        path: "/apps/messages/:id",
+        name: "apps-messages-one",
+        component: () => import("@/views/apps/messages/one.vue"),
+        meta: {
+          pageTitle: "messages",
+          breadcrumbs: ["Apps", "messages", "one"],
+        },
+      },
       {
         path: "/apps/reports/:id",
         name: "apps-reports-one",
@@ -528,6 +567,15 @@ const routes: Array<RouteRecordRaw> = [
         meta: {
           pageTitle: "clubs",
           breadcrumbs: ["Apps", "clubs"],
+        },
+      },
+      {
+        path: "/apps/clubs/:id",
+        name: "apps-clubs-one",
+        component: () => import("@/views/apps/clubs/one.vue"),
+        meta: {
+          pageTitle: "one",
+          breadcrumbs: ["Apps", "clubs", "one"],
         },
       },
 

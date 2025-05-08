@@ -239,8 +239,8 @@
         <!--end::Card body-->
 
         <!--begin::Card footer-->
-        <div class="card-footer pt-4" id="kt_chat_messenger_footer">
-          <!--begin::Input-->
+        <!-- <div class="card-footer pt-4" id="kt_chat_messenger_footer">
+         begin::Input
           <input
             v-model="newMessageText"
             @keydown.enter="addNewMessage"
@@ -248,11 +248,11 @@
             data-kt-element="input"
             placeholder="Type a message"
           />
-          <!--end::Input-->
+         end::Input
 
-          <!--begin:Toolbar-->
+         begin:Toolbar
           <div class="d-flex flex-stack">
-            <!--begin::Actions-->
+            begin::Actions
             <div class="d-flex align-items-center me-2">
               <button
                 class="btn btn-sm btn-icon btn-active-light-primary me-1"
@@ -271,9 +271,9 @@
                 <i class="bi bi-upload fs-3"></i>
               </button>
             </div>
-            <!--end::Actions-->
+           end::Actions
 
-            <!--begin::Send-->
+            begin::Send
             <button
               @click="addNewMessage"
               class="btn btn-primary"
@@ -282,10 +282,10 @@
             >
               Send
             </button>
-            <!--end::Send-->
+            end::Send
           </div>
-          <!--end::Toolbar-->
-        </div>
+         Toolbar
+        </div> -->
         <!--end::Card footer-->
       </div>
       <!--end::Messenger-->

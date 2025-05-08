@@ -635,3 +635,5 @@ export default defineComponent({
   },
 });
 </script>
+
+<!-- {mode: "system", iconsType: "duotone"}, main: {type: "default", primaryColor: "#009EF7",…},…} -->

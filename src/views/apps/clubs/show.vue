@@ -104,7 +104,14 @@
                 {{ $t("edit") }}
               </router-link>
             </div>
-
+            <div class="menu-item px-3">
+              <router-link
+                class="menu-link px-3 w-full"
+                :to="`/apps/clubs/${publisher.id}`"
+              >
+                {{ $t("view") }}
+              </router-link>
+            </div>
             <div class="menu-item px-3">
               <a
                 @click="deletePublisher(publisher.id)"

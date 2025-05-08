@@ -62,33 +62,33 @@
         @page-change="fetching"
       >
         <!-- Username Column -->
-        <template v-slot:type="{ row: publisher }">{{
-          publisher.type
+        <template v-slot:month="{ row: publisher }">{{
+          publisher.month
         }}</template>
-
-        <!-- Username Column -->
-        <template v-slot:status="{ row: publisher }">
-          <div
-            class="rounded p-2 w-fit text-white"
-            :class="
-              publisher.status === 'resolved'
-                ? 'bg-green-500'
-                : publisher.status === 'pending'
-                  ? 'bg-yellow-500'
-                  : 'bg-blue-500'
-            "
-          >
-            {{ publisher.status }}
-          </div>
-        </template>
-        <template v-slot:user="{ row: publisher }">
-          <router-link
-            class="hover:text-blue-500 transition-all duration-300"
-            :to="`/users/${publisher.user.id}`"
-          >
-            {{ publisher.user.username }}
-          </router-link>
-        </template>
+        <template v-slot:expenses="{ row: publisher }">{{
+          publisher.expenses
+        }}</template>
+        <template v-slot:supplies="{ row: publisher }">{{
+          publisher.supplies
+        }}</template>
+        <template v-slot:sales_cash="{ row: publisher }">{{
+          publisher.sales_cash
+        }}</template>
+        <template v-slot:sales_credit="{ row: publisher }">{{
+          publisher.sales_credit
+        }}</template>
+        <template v-slot:credit_paid="{ row: publisher }">{{
+          publisher.credit_paid
+        }}</template>
+        <template v-slot:profit="{ row: publisher }">{{
+          publisher.profit
+        }}</template>
+        <template v-slot:orders_count="{ row: publisher }">{{
+          publisher.orders_count
+        }}</template>
+        <template v-slot:clients_count="{ row: publisher }">{{
+          publisher.clients_count
+        }}</template>
 
         <template v-slot:actions="{ row: publisher }">
           <a
@@ -156,7 +156,7 @@ const fetching = async (page = 1) => {
     load.value = true;
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/reports?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -199,23 +199,59 @@ watch(
 // Table header configuration
 const tableHeader = ref([
   {
-    columnName: "type",
-    columnLabel: "type",
+    columnName: "month",
+    columnLabel: "month",
     sortEnabled: true,
-    columnWidth: 175,
+    columnWidth: 150,
   },
   {
-    columnName: "status",
-    columnLabel: "status",
+    columnName: "expenses",
+    columnLabel: "expenses",
     sortEnabled: true,
-    columnWidth: 175,
+    columnWidth: 150,
   },
 
   {
-    columnName: "username",
-    columnLabel: "user",
+    columnName: "supplies",
+    columnLabel: "supplies",
     sortEnabled: true,
-    columnWidth: 175,
+    columnWidth: 150,
+  },
+  {
+    columnName: "sales_cash",
+    columnLabel: "sales_cash",
+    sortEnabled: true,
+    columnWidth: 150,
+  },
+  {
+    columnName: "sales_credit",
+    columnLabel: "sales_credit",
+    sortEnabled: true,
+    columnWidth: 150,
+  },
+  {
+    columnName: "credit_paid",
+    columnLabel: "credit_paid",
+    sortEnabled: true,
+    columnWidth: 100,
+  },
+  {
+    columnName: "profit",
+    columnLabel: "profit",
+    sortEnabled: true,
+    columnWidth: 150,
+  },
+  {
+    columnName: "orders_count",
+    columnLabel: "orders_count",
+    sortEnabled: true,
+    columnWidth: 150,
+  },
+  {
+    columnName: "clients_count",
+    columnLabel: "clients_count",
+    sortEnabled: true,
+    columnWidth: 150,
   },
 
   {
@@ -230,7 +266,7 @@ const tableHeader = ref([
 const deletePublisher = async (id) => {
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: "You are about to delete this complain.",
+    text: "You are about to delete this report.",
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete it!",
@@ -243,12 +279,15 @@ const deletePublisher = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      await useFetch(`${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      await useFetch(
+        `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          },
         },
-      });
+      );
 
       tableData.value = tableData.value.filter(
         (publisher) => publisher.id !== id,
@@ -259,16 +298,16 @@ const deletePublisher = async (id) => {
 
       Swal.fire({
         title: "Deleted!",
-        text: "The complain has been deleted.",
+        text: "The report has been deleted.",
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
     } catch (error) {
-      console.error("Error deleting complain:", error);
+      console.error("Error deleting report:", error);
       Swal.fire({
         title: "Error!",
-        text: "Failed to delete the complain. Please try again.",
+        text: "Failed to delete the report. Please try again.",
         icon: "error",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-danger" },
@@ -298,12 +337,15 @@ const deleteSelectedPublishers = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(`${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id}`, {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          useFetch(
+            `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+              },
             },
-          }),
+          ),
         ),
       );
 
