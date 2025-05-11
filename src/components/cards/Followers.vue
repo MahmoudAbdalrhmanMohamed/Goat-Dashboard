@@ -26,15 +26,7 @@
           v-else
           class="d-flex justify-content-end align-items-center"
           data-kt-customer-table-toolbar="selected"
-        >
-          <div class="fw-bold me-5">
-            <span class="me-2">{{ selectedIds.length }}</span>
-            {{ $t("selected") }}
-          </div>
-          <button type="button" class="btn btn-danger" @click="multiDelete">
-            {{ $t("removeSelected") }}
-          </button>
-        </div>
+        ></div>
       </div>
     </div>
 
@@ -43,76 +35,49 @@
       <Datatable
         @on-items-select="onItemSelect"
         @on-sort="sort"
-        :data="filteredData"
+        :data="tableData"
         :header="tableHeader"
-        :checkbox-enabled="true"
+        :checkbox-enabled="false"
         ref="followersTable"
+        :totalPages="Number(dataVal)"
+        @page-change="fetchFollowers"
         :loading="load"
       >
         <!-- Avatar Column -->
         <template v-slot:avatar="{ row: follower }">
           <div class="symbol symbol-50px symbol-circle">
             <img
-              :src="follower.avatar || '/media/avatars/blank.png'"
-              :alt="follower.name"
+              :src="follower?.image || '/media/avatars/blank.png'"
+              @error="follower.image = '/media/avatars/blank.png'"
+              :alt="follower?.username"
             />
           </div>
         </template>
 
         <!-- Name Column -->
-        <template v-slot:name="{ row: follower }">
+        <template v-slot:username="{ row: follower }">
           <span class="text-dark fw-bold d-block fs-6">{{
-            follower.name
+            follower?.username || "noData"
           }}</span>
         </template>
 
         <!-- Email Column -->
+        <template v-slot:phone="{ row: follower }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            follower?.phone || "noData"
+          }}</span>
+        </template>
         <template v-slot:email="{ row: follower }">
           <span class="text-muted fw-semibold d-block fs-7">{{
-            follower.email
+            follower?.email || "noData"
           }}</span>
         </template>
 
         <!-- Join Date Column -->
-        <template v-slot:joined_at="{ row: follower }">
+        <template v-slot:joinedDate="{ row: follower }">
           <span class="text-muted fw-semibold d-block fs-7">{{
-            formatDate(follower.joined_at)
+            formatDate(follower?.created_at || Date.now()) || "noData"
           }}</span>
-        </template>
-
-        <!-- Status Column -->
-        <template v-slot:status="{ row: follower }">
-          <span
-            :class="`badge badge-light-${follower.status === 'active' ? 'success' : 'danger'}`"
-          >
-            {{ follower.status }}
-          </span>
-        </template>
-
-        <!-- Actions Column -->
-        <template v-slot:actions="{ row: follower }">
-          <a
-            href="#"
-            class="btn btn-sm btn-light btn-active-light-primary"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {{ $t("actions") }}
-            <KTIcon icon-name="down" icon-class="fs-5 m-0" />
-          </a>
-          <div
-            class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
-            aria-labelledby="dropdownMenuButton"
-          >
-            <div class="menu-item px-3">
-              <a
-                @click.prevent="removeFollower(follower.id)"
-                class="menu-link px-3 w-full"
-              >
-                {{ $t("remove") }}
-              </a>
-            </div>
-          </div>
         </template>
       </Datatable>
     </div>
@@ -120,8 +85,8 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import { ref } from "vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import { useI18n } from "vue-i18n";
@@ -135,6 +100,8 @@ const search = ref("");
 const tableData = ref([]);
 const selectedIds = ref([]);
 const filteredData = ref([]);
+const dataVal = ref();
+const initaialdataVal = ref();
 
 // Table headers
 const tableHeader = ref([
@@ -145,14 +112,14 @@ const tableHeader = ref([
     columnWidth: 75,
   },
   {
-    columnName: "name",
-    columnLabel: "name",
+    columnName: "username",
+    columnLabel: "username",
     sortEnabled: true,
     columnWidth: 200,
   },
   {
-    columnName: "email",
-    columnLabel: "email",
+    columnName: "phone",
+    columnLabel: "phone",
     sortEnabled: true,
     columnWidth: 250,
   },
@@ -163,16 +130,10 @@ const tableHeader = ref([
     columnWidth: 150,
   },
   {
-    columnName: "status",
-    columnLabel: "status",
+    columnName: "email",
+    columnLabel: "email",
     sortEnabled: true,
     columnWidth: 100,
-  },
-  {
-    columnName: "Actions",
-    columnLabel: "actions",
-    sortEnabled: false,
-    columnWidth: 125,
   },
 ]);
 
@@ -181,19 +142,29 @@ const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString(locale.value);
 };
 
-// Filter data based on search
 const debouncedSearch = debounce(async () => {
   if (search.value.length > 2) {
+    load.value = true;
     const lowerSearch = search.value.toLowerCase();
-    filteredData.value = tableData.value.filter(
-      (follower) =>
-        follower.name.toLowerCase().includes(lowerSearch) ||
-        follower.email.toLowerCase().includes(lowerSearch),
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/followers?search=${lowerSearch}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
     );
+    const data = await response.json();
+    tableData.value = [...data.data.data];
+    dataVal.value = data.data.meta.total;
+    load.value = false;
   } else {
-    filteredData.value = [...tableData.value];
+    tableData.value = [...filteredData.value];
+    dataVal.value = initaialdataVal.value;
   }
-}, 300);
+}, 100);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
@@ -211,129 +182,6 @@ const sort = ({ label, order }) => {
       ? valueB.localeCompare(valueA)
       : valueA.localeCompare(valueB);
   });
-};
-
-const removeFollower = async (id) => {
-  const confirmResult = await Swal.fire({
-    title: t("areYouSure"),
-    text: t("removeFollowerConfirm"),
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: t("yesRemove"),
-    cancelButtonText: t("cancel"),
-    customClass: {
-      confirmButton: "btn btn-danger",
-      cancelButton: "btn btn-secondary",
-    },
-  });
-
-  if (confirmResult.isConfirmed) {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/followers/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "X-localization": locale.value,
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || t("removeFollowerFailed"));
-      }
-
-      // Remove the deleted follower from the table
-      filteredData.value = filteredData.value.filter((item) => item.id !== id);
-      tableData.value = tableData.value.filter((item) => item.id !== id);
-
-      Swal.fire({
-        title: t("removed"),
-        text: t("followerRemovedSuccess"),
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    } catch (error) {
-      Swal.fire({
-        title: t("error"),
-        text: error.message || t("somethingWentWrong"),
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    }
-  }
-};
-
-const multiDelete = async () => {
-  if (!selectedIds.value.length) return;
-
-  const confirmResult = await Swal.fire({
-    title: t("areYouSure"),
-    text: t("removeMultipleFollowersConfirm", {
-      count: selectedIds.value.length,
-    }),
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: t("yesRemove"),
-    cancelButtonText: t("cancel"),
-    customClass: {
-      confirmButton: "btn btn-danger",
-      cancelButton: "btn btn-secondary",
-    },
-  });
-
-  if (confirmResult.isConfirmed) {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/followers/bulk-remove`,
-        {
-          method: "POST",
-          headers: {
-            "X-localization": locale.value,
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-          body: JSON.stringify({ follower_ids: selectedIds.value }),
-        },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || t("removeFollowersFailed"));
-      }
-
-      // Remove the deleted followers from the table
-      filteredData.value = filteredData.value.filter(
-        (item) => !selectedIds.value.includes(item.id),
-      );
-      tableData.value = tableData.value.filter(
-        (item) => !selectedIds.value.includes(item.id),
-      );
-
-      // Clear the selected IDs
-      selectedIds.value = [];
-
-      Swal.fire({
-        title: t("removed"),
-        text: t("followersRemovedSuccess"),
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    } catch (error) {
-      Swal.fire({
-        title: t("error"),
-        text: error.message || t("somethingWentWrong"),
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
-    }
-  }
 };
 
 const fetchFollowers = async (page = 1) => {
@@ -358,8 +206,10 @@ const fetchFollowers = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data];
+    tableData.value = [...data.data.data];
     filteredData.value = [...tableData.value];
+    dataVal.value = data.data.meta.total;
+    initaialdataVal.value = dataVal.value;
 
     load.value = false;
   } catch (error) {

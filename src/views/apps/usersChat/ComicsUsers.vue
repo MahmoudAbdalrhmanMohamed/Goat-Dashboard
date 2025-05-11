@@ -52,30 +52,26 @@
         @page-change="fetchUsers"
         :loading="load"
       >
-        <!-- Photo Column -->
-        <template v-slot:phone="{ row: user }">
-          {{ user.phone }}
-        </template>
         <!-- Name Column -->
         <template v-slot:username="{ row: user }">
           {{ user.username }}
         </template>
         <!-- Email Column -->
-        <template v-slot:email="{ row: user }">
-          {{ user.email }}
+        <template v-slot:phone="{ row: user }">
+          {{ user.phone }}
         </template>
         <!-- Role Column -->
         <template v-slot:birthday="{ row: user }">
-          {{ user.birthday }}
+          {{ format(user.birthday, "dd-mm-yyyy") }}
         </template>
         <template v-slot:current_team="{ row: user }">
-          {{ user.current_team }}
+          {{ user?.current_team || $t("noData") }}
         </template>
         <template v-slot:position="{ row: user }">
-          {{ user.position.name }}
+          {{ user.position?.name || $t("noData") }}
         </template>
         <template v-slot:sport="{ row: user }">
-          {{ user.position.sport.name }}
+          {{ user.position?.sport?.name || $t("noData") }}
         </template>
 
         <!-- Actions Column -->
@@ -115,11 +111,11 @@
     </div>
 
     <!-- Edit Modal -->
-    <EditUserModal
+    <!-- <EditUserModal
       :user="currentUser"
       @close="currentUser = null"
       @update-user="updateUser"
-    />
+    /> -->
   </div>
 </template>
 
@@ -131,6 +127,7 @@ import Swal from "sweetalert2";
 import EditUserModal from "@/components/modals/forms/EditUserModal.vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { format } from "date-fns";
 
 const router = useRouter();
 const { locale } = useI18n();

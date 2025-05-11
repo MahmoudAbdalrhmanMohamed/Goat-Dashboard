@@ -22,27 +22,27 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <button
+          <!-- <button
             type="button"
             class="btn btn-primary"
             @click="openAddCoachModal"
           >
             <KTIcon icon-name="plus" icon-class="fs-2" />
             {{ $t("addCoach") }}
-          </button>
+          </button> -->
         </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
           data-kt-customer-table-toolbar="selected"
         >
-          <div class="fw-bold me-5">
+          <!-- <div class="fw-bold me-5">
             <span class="me-2">{{ selectedIds.length }}</span>
             {{ $t("selected") }}
           </div>
           <button type="button" class="btn btn-danger" @click="multiDelete">
             {{ $t("deleteSelected") }}
-          </button>
+          </button> -->
         </div>
       </div>
     </div>
@@ -52,18 +52,21 @@
       <Datatable
         @on-items-select="onItemSelect"
         @on-sort="sort"
-        :data="filteredData"
+        :data="tableData"
         :header="tableHeader"
         :checkbox-enabled="true"
         ref="coachesTable"
+        :totalPages="Number(dataVal)"
+        @page-change="fetchCoaches"
         :loading="load"
       >
         <!-- Avatar Column -->
         <template v-slot:avatar="{ row: coach }">
           <div class="symbol symbol-50px">
             <img
-              :src="coach.avatar || '/media/avatars/blank.png'"
-              :alt="coach.name"
+              :src="coach.image || '/media/avatars/blank.png'"
+              :alt="coach.username"
+              @error="coach.image = '/media/avatars/blank.png'"
               class="w-100"
             />
           </div>
@@ -75,6 +78,13 @@
           <span class="text-muted fw-semibold d-block fs-7">{{
             coach.email
           }}</span>
+        </template>
+        <template v-slot:image="{ row: coach }">
+          <img
+            :src="coach?.image || '/media/avatars/blank.png'"
+            @error="coach.image = '/media/avatars/blank.png'"
+            :alt="coach?.username"
+          />
         </template>
 
         <!-- Specialization Column -->
@@ -95,15 +105,6 @@
         <template v-slot:created_at="{ row: coach }">
           <span class="text-muted fw-semibold d-block fs-7">
             {{ formatDate(coach.created_at) }}
-          </span>
-        </template>
-
-        <!-- Status Column -->
-        <template v-slot:status="{ row: coach }">
-          <span
-            :class="`badge badge-light-${coach.status === 'active' ? 'success' : 'danger'}`"
-          >
-            {{ coach.status }}
           </span>
         </template>
 
@@ -131,7 +132,7 @@
                 {{ $t("view") }}
               </a>
             </div>
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <a
                 href="#"
                 @click.prevent="editCoach(coach)"
@@ -147,7 +148,7 @@
               >
                 {{ $t("delete") }}
               </a>
-            </div>
+            </div> -->
           </div>
         </template>
       </Datatable>
@@ -175,7 +176,7 @@
             <div class="d-flex align-items-center mb-7">
               <div class="symbol symbol-100px me-5">
                 <img
-                  :src="currentCoach.avatar || '/media/avatars/blank.png'"
+                  :src="currentCoach.image || '/media/avatars/blank.png'"
                   :alt="currentCoach.name"
                   class="w-100"
                 />
@@ -195,14 +196,14 @@
                   {{ currentCoach.experience }} {{ $t("years") }}
                 </div>
               </div>
-              <div class="col-md-6">
+              <!-- <div class="col-md-6">
                 <div class="fw-bold mb-2">{{ $t("certifications") }}:</div>
                 <div class="text-muted">
                   {{ currentCoach.certifications || "N/A" }}
                 </div>
-              </div>
+              </div> -->
             </div>
-            <div class="row mb-5">
+            <!-- <div class="row mb-5">
               <div class="col-md-6">
                 <div class="fw-bold mb-2">{{ $t("status") }}:</div>
                 <span
@@ -217,10 +218,10 @@
                   {{ formatDate(currentCoach.created_at) }}
                 </div>
               </div>
-            </div>
+            </div> -->
             <div class="mb-5">
-              <div class="fw-bold mb-2">{{ $t("bio") }}:</div>
-              <div class="text-muted">{{ currentCoach.bio || "N/A" }}</div>
+              <div class="fw-bold mb-2">{{ $t("id") }}:</div>
+              <div class="text-muted">{{ currentCoach.id || "N/A" }}</div>
             </div>
           </div>
         </div>
@@ -367,7 +368,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from "vue";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import { useI18n } from "vue-i18n";
@@ -379,6 +380,8 @@ const saving = ref(false);
 const route = useRoute();
 const { t, locale } = useI18n();
 
+const dataVal = ref();
+const initaialdataVal = ref();
 const search = ref("");
 const tableData = ref([]);
 const selectedIds = ref([]);
@@ -456,20 +459,44 @@ const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString(locale.value);
 };
 
-// Filter data based on search
 const debouncedSearch = debounce(async () => {
   if (search.value.length > 2) {
+    load.value = true;
     const lowerSearch = search.value.toLowerCase();
-    filteredData.value = tableData.value.filter(
-      (coach) =>
-        coach.name.toLowerCase().includes(lowerSearch) ||
-        coach.email.toLowerCase().includes(lowerSearch) ||
-        coach.specialization.toLowerCase().includes(lowerSearch),
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches?search=${lowerSearch}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
     );
+    const data = await response.json();
+    tableData.value = [...data.data.data];
+    dataVal.value = data.data.meta.total;
+    load.value = false;
   } else {
-    filteredData.value = [...tableData.value];
+    tableData.value = [...filteredData.value];
+    dataVal.value = initaialdataVal.value;
   }
-}, 300);
+}, 100);
+
+// Filter data based on search
+// const debouncedSearch = debounce(async () => {
+//   if (search.value.length > 2) {
+//     const lowerSearch = search.value.toLowerCase();
+//     filteredData.value = tableData.value.filter(
+//       (coach) =>
+//         coach.name.toLowerCase().includes(lowerSearch) ||
+//         coach.email.toLowerCase().includes(lowerSearch) ||
+//         coach.specialization.toLowerCase().includes(lowerSearch),
+//     );
+//   } else {
+//     filteredData.value = [...tableData.value];
+//   }
+// }, 300);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
@@ -750,7 +777,9 @@ const fetchCoaches = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data];
+    tableData.value = [...data.data.data];
+    dataVal.value = data.data.meta.total;
+    initaialdataVal.value = dataVal.value;
     filteredData.value = [...tableData.value];
 
     load.value = false;

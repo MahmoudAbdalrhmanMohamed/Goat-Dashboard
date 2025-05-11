@@ -56,27 +56,29 @@
 
               <div class="fw-bold mt-5">{{ $t("phone") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.phone }}
+                {{ dataToShow?.phone || $t("noData") }}
               </div>
 
               <div class="fw-bold mt-5">{{ $t("birthday") }}</div>
-              <div class="text-gray-600">{{ dataToShow.birthday }}</div>
+              <div class="text-gray-600">
+                {{ dataToShow?.birthday || $t("noData") }}
+              </div>
 
               <div class="fw-bold mt-5">{{ $t("current_team") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.current_team }}
+                {{ dataToShow?.current_team || $t("noData") }}
               </div>
               <div class="fw-bold mt-5">{{ $t("position") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.position.name }}
+                {{ dataToShow?.position?.name || $t("noData") }}
               </div>
               <div class="fw-bold mt-5">{{ $t("sport") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.position.sport.name }}
+                {{ dataToShow?.position?.sport?.name || $t("noData") }}
               </div>
               <div class="fw-bold mt-5">{{ $t("email") }}</div>
               <div class="text-gray-600">
-                {{ dataToShow.email }}
+                {{ dataToShow?.email || $t("noData") }}
               </div>
             </div>
           </div>
@@ -88,12 +90,21 @@
         </div>
         <!--end::Card body-->
       </div>
+      <div
+        class="tab-pane fade show active"
+        id="kt_club_followers_tab"
+        role="tabpanel"
+      >
+        <Followers />
+      </div>
       <!--end::Card-->
     </div>
   </div>
 </template>
 
 <script setup>
+import Followers from "@/components/cards/FollowersUsers.vue";
+
 import { useI18n } from "vue-i18n";
 // Reactive state for collapsible details
 const isDetailsOpen = ref(true);

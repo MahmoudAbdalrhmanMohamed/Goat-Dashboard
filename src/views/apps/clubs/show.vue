@@ -75,9 +75,13 @@
           publisher.email
         }}</template>
         <!-- Year Column -->
-        <template v-slot:image="{ row: publisher }">{{
-          publisher.image
-        }}</template>
+        <template v-slot:image="{ row: publisher }">
+          <img
+            :src="publisher.image"
+            :alt="publisher.name"
+            class="w-40 h-40 rounded-full"
+          />
+        </template>
         <template v-slot:verified_is="{ row: publisher }">{{
           publisher.verified_is ? $t("true") : $t("false")
         }}</template>
