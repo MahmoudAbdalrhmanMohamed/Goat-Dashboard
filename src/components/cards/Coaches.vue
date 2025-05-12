@@ -54,60 +54,62 @@
         @on-sort="sort"
         :data="tableData"
         :header="tableHeader"
-        :checkbox-enabled="true"
+        :checkbox-enabled="false"
         ref="coachesTable"
         :totalPages="Number(dataVal)"
         @page-change="fetchCoaches"
         :loading="load"
       >
-        <!-- Avatar Column -->
         <template v-slot:avatar="{ row: coach }">
-          <div class="symbol symbol-50px">
+          <div class="symbol symbol-50px symbol-circle">
             <img
-              :src="coach.image || '/media/avatars/blank.png'"
-              :alt="coach.username"
+              :src="coach?.image || '/media/avatars/blank.png'"
               @error="coach.image = '/media/avatars/blank.png'"
-              class="w-100"
+              :alt="coach?.username"
             />
           </div>
         </template>
 
         <!-- Name Column -->
-        <template v-slot:name="{ row: coach }">
-          <span class="text-dark fw-bold d-block fs-6">{{ coach.name }}</span>
-          <span class="text-muted fw-semibold d-block fs-7">{{
-            coach.email
+        <template v-slot:username="{ row: coach }">
+          <span class="text-dark fw-bold d-block fs-6">{{
+            coach?.username || $t("noData")
           }}</span>
         </template>
-        <template v-slot:image="{ row: coach }">
-          <img
-            :src="coach?.image || '/media/avatars/blank.png'"
-            @error="coach.image = '/media/avatars/blank.png'"
-            :alt="coach?.username"
-          />
-        </template>
 
-        <!-- Specialization Column -->
-        <template v-slot:specialization="{ row: coach }">
-          <span class="text-muted fw-semibold d-block fs-7">
-            {{ coach.specialization }}
-          </span>
+        <!-- Email Column -->
+        <template v-slot:phone="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            coach?.phone || $t("noData")
+          }}</span>
         </template>
-
-        <!-- Experience Column -->
-        <template v-slot:experience="{ row: coach }">
-          <span class="badge badge-light-primary">
-            {{ coach.experience }} {{ $t("years") }}
-          </span>
+        <template v-slot:email="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            coach?.email || $t("noData")
+          }}</span>
+        </template>
+        <template v-slot:current_team="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            coach?.current_team || $t("noData")
+          }}</span>
+        </template>
+        <template v-slot:position="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            coach?.position?.name || $t("noData")
+          }}</span>
+        </template>
+        <template v-slot:sport="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            coach?.position?.sport?.name || $t("noData")
+          }}</span>
         </template>
 
         <!-- Join Date Column -->
-        <template v-slot:created_at="{ row: coach }">
-          <span class="text-muted fw-semibold d-block fs-7">
-            {{ formatDate(coach.created_at) }}
-          </span>
+        <template v-slot:birthday="{ row: coach }">
+          <span class="text-muted fw-semibold d-block fs-7">{{
+            formatDate(coach?.birthday || Date.now()) || $t("noData")
+          }}</span>
         </template>
-
         <!-- Actions Column -->
         <template v-slot:actions="{ row: coach }">
           <a
@@ -164,7 +166,9 @@
       <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
           <div class="modal-header">
-            <h2 class="fw-bold">{{ currentCoach.name }}</h2>
+            <h2 class="fw-bold">
+              {{ currentCoach?.username || $t("noData") }}
+            </h2>
             <div
               class="btn btn-sm btn-icon btn-active-color-primary"
               data-bs-dismiss="modal"
@@ -176,52 +180,37 @@
             <div class="d-flex align-items-center mb-7">
               <div class="symbol symbol-100px me-5">
                 <img
-                  :src="currentCoach.image || '/media/avatars/blank.png'"
-                  :alt="currentCoach.name"
+                  :src="currentCoach?.image || '/media/avatars/blank.png'"
+                  :alt="currentCoach.username"
                   class="w-100"
                 />
               </div>
               <div>
-                <h3 class="fw-bold">{{ currentCoach.name }}</h3>
-                <div class="text-muted">{{ currentCoach.specialization }}</div>
-                <div class="text-muted">{{ currentCoach.email }}</div>
-                <div class="text-muted">{{ currentCoach.phone }}</div>
+                <h3 class="fw-bold">
+                  {{ currentCoach?.username || $t("noData") }}
+                </h3>
+                <div class="text-muted">
+                  {{ currentCoach?.phone || $t("noData") }}
+                </div>
+                <div class="text-muted">
+                  {{ currentCoach?.current_team || $t("noData") }}
+                </div>
               </div>
             </div>
             <div class="separator separator-dashed my-5"></div>
             <div class="row mb-5">
               <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("experience") }}:</div>
+                <div class="fw-bold mb-2">{{ $t("position") }}:</div>
                 <div class="text-muted">
-                  {{ currentCoach.experience }} {{ $t("years") }}
+                  {{ currentCoach?.position?.name || $t("noData") }}
                 </div>
-              </div>
-              <!-- <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("certifications") }}:</div>
-                <div class="text-muted">
-                  {{ currentCoach.certifications || "N/A" }}
-                </div>
-              </div> -->
-            </div>
-            <!-- <div class="row mb-5">
-              <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("status") }}:</div>
-                <span
-                  :class="`badge badge-light-${currentCoach.status === 'active' ? 'success' : 'danger'}`"
-                >
-                  {{ currentCoach.status }}
-                </span>
               </div>
               <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("joinDate") }}:</div>
+                <div class="fw-bold mb-2">{{ $t("sport") }}:</div>
                 <div class="text-muted">
-                  {{ formatDate(currentCoach.created_at) }}
+                  {{ currentCoach?.position?.sport?.name || $t("noData") }}
                 </div>
               </div>
-            </div> -->
-            <div class="mb-5">
-              <div class="fw-bold mb-2">{{ $t("id") }}:</div>
-              <div class="text-muted">{{ currentCoach.id || "N/A" }}</div>
             </div>
           </div>
         </div>
@@ -388,7 +377,7 @@ const selectedIds = ref([]);
 const filteredData = ref([]);
 const currentCoach = ref({});
 const newCoach = ref({
-  name: "",
+  username: "",
   email: "",
   phone: "",
   specialization: "",
@@ -411,32 +400,38 @@ const tableHeader = ref([
     columnWidth: 75,
   },
   {
-    columnName: "name",
-    columnLabel: "name",
+    columnName: "username",
+    columnLabel: "username",
     sortEnabled: true,
     columnWidth: 250,
   },
   {
-    columnName: "specialization",
-    columnLabel: "specialization",
+    columnName: "phone",
+    columnLabel: "phone",
     sortEnabled: true,
     columnWidth: 150,
   },
   {
-    columnName: "experience",
-    columnLabel: "experience",
+    columnName: "birthday",
+    columnLabel: "birthday",
     sortEnabled: true,
     columnWidth: 120,
   },
   {
-    columnName: "created_at",
-    columnLabel: "joinDate",
+    columnName: "current_team",
+    columnLabel: "current_team",
     sortEnabled: true,
     columnWidth: 150,
   },
   {
-    columnName: "status",
-    columnLabel: "status",
+    columnName: "position",
+    columnLabel: "position",
+    sortEnabled: true,
+    columnWidth: 100,
+  },
+  {
+    columnName: "sport",
+    columnLabel: "sport",
     sortEnabled: true,
     columnWidth: 100,
   },
@@ -464,7 +459,7 @@ const debouncedSearch = debounce(async () => {
     load.value = true;
     const lowerSearch = search.value.toLowerCase();
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches?search=${lowerSearch}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache&search=${lowerSearch}`,
       {
         method: "GET",
         headers: {
@@ -482,21 +477,6 @@ const debouncedSearch = debounce(async () => {
     dataVal.value = initaialdataVal.value;
   }
 }, 100);
-
-// Filter data based on search
-// const debouncedSearch = debounce(async () => {
-//   if (search.value.length > 2) {
-//     const lowerSearch = search.value.toLowerCase();
-//     filteredData.value = tableData.value.filter(
-//       (coach) =>
-//         coach.name.toLowerCase().includes(lowerSearch) ||
-//         coach.email.toLowerCase().includes(lowerSearch) ||
-//         coach.specialization.toLowerCase().includes(lowerSearch),
-//     );
-//   } else {
-//     filteredData.value = [...tableData.value];
-//   }
-// }, 300);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
@@ -547,7 +527,7 @@ const deleteCoach = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -607,7 +587,7 @@ const multiDelete = async () => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches/bulk-delete`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache/bulk-delete`,
         {
           method: "POST",
           headers: {
@@ -696,8 +676,8 @@ const saveCoach = async () => {
 
     const method = currentCoach.value.id ? "PUT" : "POST";
     const url = currentCoach.value.id
-      ? `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches/${currentCoach.value.id}`
-      : `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches`;
+      ? `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache/${currentCoach.value.id}`
+      : `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache`;
 
     const response = await fetch(url, {
       method,
@@ -761,7 +741,7 @@ const fetchCoaches = async (page = 1) => {
     load.value = true;
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/coaches?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/admins?role=coache&page=${page}`,
       {
         method: "GET",
         headers: {

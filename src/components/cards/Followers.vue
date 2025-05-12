@@ -57,26 +57,26 @@
         <!-- Name Column -->
         <template v-slot:username="{ row: follower }">
           <span class="text-dark fw-bold d-block fs-6">{{
-            follower?.username || "noData"
+            follower?.username || $t('noData')
           }}</span>
         </template>
 
         <!-- Email Column -->
         <template v-slot:phone="{ row: follower }">
           <span class="text-muted fw-semibold d-block fs-7">{{
-            follower?.phone || "noData"
+            follower?.phone || $t('noData')
           }}</span>
         </template>
         <template v-slot:email="{ row: follower }">
           <span class="text-muted fw-semibold d-block fs-7">{{
-            follower?.email || "noData"
+            follower?.email || $t('noData')
           }}</span>
         </template>
 
         <!-- Join Date Column -->
         <template v-slot:joinedDate="{ row: follower }">
           <span class="text-muted fw-semibold d-block fs-7">{{
-            formatDate(follower?.created_at || Date.now()) || "noData"
+            formatDate(follower?.created_at || Date.now()) || $t('noData')
           }}</span>
         </template>
       </Datatable>

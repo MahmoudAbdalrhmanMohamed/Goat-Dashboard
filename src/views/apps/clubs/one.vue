@@ -14,6 +14,7 @@
               <img
                 :src="clubData.logo || '/media/clubs/default-club.png'"
                 alt="Club Logo"
+                @error="clubData.logo = '/media/clubs/default-club.png'"
                 class="rounded-full w-[100px] h-[100px]"
               />
             </div>
@@ -134,6 +135,14 @@
             >{{ $t("coaches") }}</a
           >
         </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            data-bs-toggle="tab"
+            href="#kt_club_editors_tab"
+            >{{ $t("editors") }}</a
+          >
+        </li>
       </ul>
       <!--end::Tabs-->
 
@@ -159,6 +168,9 @@
         <div class="tab-pane fade" id="kt_club_coaches_tab" role="tabpanel">
           <Coaches :club-id="clubData.id" />
         </div>
+        <div class="tab-pane fade" id="kt_club_editors_tab" role="tabpanel">
+          <Editors :club-id="clubData.id" />
+        </div>
         <!--end::Coaches Tab-->
       </div>
       <!--end::Tab Content-->
@@ -175,6 +187,7 @@ import { useRoute } from "vue-router";
 import Videos from "@/components/cards/Videos.vue";
 import Followers from "@/components/cards/Followers.vue";
 import Coaches from "@/components/cards/Coaches.vue";
+import Editors from "@/components/cards/Editors.vue";
 import KTIcon from "@/core/helpers/kt-icon/KTIcon.vue";
 
 const { t, locale } = useI18n();

@@ -22,27 +22,27 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <button
+          <!-- <button
             type="button"
             class="btn btn-primary"
             @click="openUploadModal"
           >
             <KTIcon icon-name="plus" icon-class="fs-2" />
             {{ $t("uploadreel") }}
-          </button>
+          </button> -->
         </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
           data-kt-customer-table-toolbar="selected"
         >
-          <div class="fw-bold me-5">
+          <!-- <div class="fw-bold me-5">
             <span class="me-2">{{ selectedIds.length }}</span>
             {{ $t("selected") }}
           </div>
           <button type="button" class="btn btn-danger" @click="multiDelete">
             {{ $t("deleteSelected") }}
-          </button>
+          </button> -->
         </div>
       </div>
     </div>
@@ -52,58 +52,41 @@
       <Datatable
         @on-items-select="onItemSelect"
         @on-sort="sort"
-        :data="filteredData"
+        :data="tableData"
         :header="tableHeader"
         :checkbox-enabled="true"
         ref="videosTable"
+        :totalPages="Number(dataVal)"
+        @page-change="fetchVideos"
         :loading="load"
       >
         <!-- Thumbnail Column -->
-        <template v-slot:thumbnail="{ row: video }">
+        <template v-slot:model_image="{ row: video }">
           <div class="symbol symbol-50px symbol-2by3">
             <img
-              :src="video.thumbnail || '/media/stock/600x400/img-1.jpg'"
-              :alt="video.title"
+              :src="video.model_image"
+              :alt="video.model_type"
               class="w-100"
             />
           </div>
         </template>
 
         <!-- Title Column -->
-        <template v-slot:title="{ row: video }">
-          <span class="text-dark fw-bold d-block fs-6">{{ video.title }}</span>
-          <span class="text-muted fw-semibold d-block fs-7"
-            >{{ video.description.substring(0, 50) }}...</span
-          >
+        <template v-slot:model_type="{ row: video }">
+          <span class="fw-bold d-block fs-6">{{ video.model_type }}</span>
         </template>
 
         <!-- Views Column -->
-        <template v-slot:views="{ row: video }">
-          <span class="text-muted fw-semibold d-block fs-7">
-            {{ video.views }} {{ $t("views") }}
-          </span>
-        </template>
-
-        <!-- Duration Column -->
-        <template v-slot:duration="{ row: video }">
-          <span class="badge badge-light-primary">
-            {{ formatDuration(video.duration) }}
+        <template v-slot:model_username="{ row: video }">
+          <span class="fw-semibold d-block fs-7">
+            {{ video.model_username || $t("noData") }}
           </span>
         </template>
 
         <!-- Upload Date Column -->
         <template v-slot:created_at="{ row: video }">
-          <span class="text-muted fw-semibold d-block fs-7">
+          <span class="fw-semibold d-block fs-7">
             {{ formatDate(video.created_at) }}
-          </span>
-        </template>
-
-        <!-- Status Column -->
-        <template v-slot:status="{ row: video }">
-          <span
-            :class="`badge badge-light-${video.status === 'published' ? 'success' : 'warning'}`"
-          >
-            {{ video.status }}
           </span>
         </template>
 
@@ -131,7 +114,7 @@
                 {{ $t("play") }}
               </a>
             </div>
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <a
                 href="#"
                 @click.prevent="editVideo(video)"
@@ -147,7 +130,7 @@
               >
                 {{ $t("delete") }}
               </a>
-            </div>
+            </div> -->
           </div>
         </template>
       </Datatable>
@@ -163,7 +146,7 @@
       <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
           <div class="modal-header">
-            <h2 class="fw-bold">{{ currentVideo.title }}</h2>
+            <h2 class="fw-bold">{{ currentVideo.model_type }}</h2>
             <div
               class="btn btn-sm btn-icon btn-active-color-primary"
               data-bs-dismiss="modal"
@@ -173,19 +156,20 @@
           </div>
           <div class="modal-body">
             <div class="video-container">
-              <video controls class="w-100">
+              <hlsPlayer
+                :src="currentVideo?.thumbnail"
+                class="w-100"
+                v-if="currentVideo?.thumbnail"
+              />
+              <!-- <video controls class="w-100">
                 <source :src="currentVideo.url" type="video/mp4" />
                 Your browser does not support the video tag.
-              </video>
+              </video> -->
             </div>
             <div class="mt-5">
-              <p class="text-muted">{{ currentVideo.description }}</p>
               <div class="d-flex align-items-center">
-                <span class="badge badge-light-primary me-2">
-                  {{ formatDuration(currentVideo.duration) }}
-                </span>
-                <span class="text-muted me-2">
-                  {{ currentVideo.views }} {{ $t("views") }}
+                <span class="me-2">
+                  {{ currentVideo.model_username }}
                 </span>
                 <span class="text-muted">
                   {{ formatDate(currentVideo.created_at) }}
@@ -287,12 +271,13 @@
 
 <script setup>
 import { computed, ref, onMounted } from "vue";
-import Datatable from "@/components/kt-datatable/KTDataTable.vue";
+import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { Modal } from "bootstrap";
+import hlsPlayer from "@/components/HlsPlayer.vue";
 
 const load = ref(false);
 const uploading = ref(false);
@@ -304,6 +289,8 @@ const tableData = ref([]);
 const selectedIds = ref([]);
 const filteredData = ref([]);
 const currentVideo = ref({});
+const dataVal = ref();
+const initaialdataVal = ref();
 const newVideo = ref({
   title: "",
   description: "",
@@ -317,41 +304,30 @@ let uploadVideoModal = null;
 // Table headers
 const tableHeader = ref([
   {
-    columnName: "thumbnail",
-    columnLabel: "thumbnail",
+    columnName: "model_image",
+    columnLabel: "model_image",
     sortEnabled: false,
     columnWidth: 120,
   },
   {
-    columnName: "title",
-    columnLabel: "title",
+    columnName: "model_username",
+    columnLabel: "model_username",
     sortEnabled: true,
     columnWidth: 300,
   },
   {
-    columnName: "views",
-    columnLabel: "views",
-    sortEnabled: true,
-    columnWidth: 100,
-  },
-  {
-    columnName: "duration",
-    columnLabel: "duration",
+    columnName: "model_type",
+    columnLabel: "model_type",
     sortEnabled: true,
     columnWidth: 100,
   },
   {
     columnName: "created_at",
-    columnLabel: "uploadDate",
+    columnLabel: "created_at",
     sortEnabled: true,
     columnWidth: 150,
   },
-  {
-    columnName: "status",
-    columnLabel: "status",
-    sortEnabled: true,
-    columnWidth: 100,
-  },
+
   {
     columnName: "Actions",
     columnLabel: "actions",
@@ -379,18 +355,41 @@ const formatDate = (dateString) => {
 };
 
 // Filter data based on search
+// const debouncedSearch = debounce(async () => {
+//   if (search.value.length > 2) {
+//     const lowerSearch = search.value.toLowerCase();
+//     filteredData.value = tableData.value.filter(
+//       (video) =>
+//         video.title.toLowerCase().includes(lowerSearch) ||
+//         video.description.toLowerCase().includes(lowerSearch),
+//     );
+//   } else {
+//     filteredData.value = [...tableData.value];
+//   }
+// }, 300);
 const debouncedSearch = debounce(async () => {
   if (search.value.length > 2) {
+    load.value = true;
     const lowerSearch = search.value.toLowerCase();
-    filteredData.value = tableData.value.filter(
-      (video) =>
-        video.title.toLowerCase().includes(lowerSearch) ||
-        video.description.toLowerCase().includes(lowerSearch),
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/reels?search=${lowerSearch}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
     );
+    const data = await response.json();
+    tableData.value = [...data.data.data];
+    dataVal.value = data.data.meta.total;
+    load.value = false;
   } else {
-    filteredData.value = [...tableData.value];
+    tableData.value = [...filteredData.value];
+    dataVal.value = initaialdataVal.value;
   }
-}, 300);
+}, 100);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
@@ -440,7 +439,7 @@ const deleteVideo = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/videos/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/reels/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -498,7 +497,7 @@ const multiDelete = async () => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/videos/bulk-delete`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/reels/bulk-delete`,
         {
           method: "POST",
           headers: {
@@ -580,7 +579,7 @@ const uploadVideo = async () => {
     }
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/videos`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/reels`,
       {
         method: "POST",
         headers: {
@@ -630,7 +629,7 @@ const fetchVideos = async (page = 1) => {
     load.value = true;
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/videos?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/reels?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -646,7 +645,7 @@ const fetchVideos = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data];
+    tableData.value = [...data.data.data];
     filteredData.value = [...tableData.value];
 
     load.value = false;

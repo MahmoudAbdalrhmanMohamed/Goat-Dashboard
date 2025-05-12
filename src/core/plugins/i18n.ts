@@ -2,6 +2,13 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    searchSupportMessages: "Search Support Messages",
+    subject: "Subject",
+    message: "Message",
+    play: "Play",
+    editors: "Editors",
+    searchEditors: "search Editors",
+    addNewEditor: "Add New Editor",
     avatar: "Avatar",
     save: "Save",
     error: "Error",
@@ -676,6 +683,13 @@ const messages = {
   },
 
   ar: {
+    searchSupportMessages: "بحث رسائل الدعم",
+    subject: "الموضوع",
+    message: "الرسالة",
+    play: "تشغيل",
+    editors: "المحررون",
+    searchEditors: "بحث عن محررين",
+    addNewEditor: "إضافة محرر جديد",
     avatar: "الصورة الرمزية",
     save: "حفظ",
     error: "خطأ",

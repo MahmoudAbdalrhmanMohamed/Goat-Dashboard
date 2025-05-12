@@ -156,6 +156,7 @@ import Datatable from "@/components/kt-datatable/KTDataTableV4.vue";
 import { useRouter } from "vue-router";
 import * as XLSX from "xlsx";
 
+const initaialdataVal = ref();
 const dataVal = ref();
 const router = useRouter();
 const load = ref(false);
@@ -210,7 +211,7 @@ const fetching = async (page = 1) => {
   try {
     load.value = true;
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/support-messages?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/messages?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -234,6 +235,7 @@ const fetching = async (page = 1) => {
     tableData.value = [...data.data.data];
     initMessages.value = [...tableData.value];
     dataVal.value = data.data.meta.total;
+    initaialdataVal.value = data.data.meta.total;
   } catch (error) {
     console.error("Error fetching support messages:", error);
     Swal.fire({
@@ -316,7 +318,7 @@ const deleteMessage = async (id) => {
 
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/support-messages/${id}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/messages/${id}`,
       {
         method: "DELETE",
         headers: {
@@ -378,16 +380,13 @@ const deleteSelectedMessages = async () => {
   try {
     await Promise.all(
       selectedIds.value.map((id) =>
-        fetch(
-          `${import.meta.env.VITE_APP_API_URL_NEW}/support-messages/${id}`,
-          {
-            method: "DELETE",
-            headers: {
-              "X-localization": locale.value,
-              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-            },
+        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/messages/${id}`, {
+          method: "DELETE",
+          headers: {
+            "X-localization": locale.value,
+            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
-        ),
+        }),
       ),
     );
 
@@ -439,23 +438,47 @@ const exportToExcel = () => {
   XLSX.writeFile(workbook, `Messages_${date}.xlsx`);
 };
 
-// Debounced search
-const debouncedSearch = debounce(() => {
-  if (search.value) {
+const debouncedSearch = debounce(async () => {
+  if (search.value.length > 2) {
+    load.value = true;
     const lowerSearch = search.value.toLowerCase();
-    tableData.value = initMessages.value.filter((message) =>
-      Object.entries(message).some(([key, value]) => {
-        if (key === "user")
-          return value?.username?.toLowerCase().includes(lowerSearch);
-        if (typeof value === "string")
-          return value.toLowerCase().includes(lowerSearch);
-        return false;
-      }),
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/messages?search=${lowerSearch}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
     );
+    const data = await response.json();
+    tableData.value = [...data.data.data];
+    dataVal.value = data.data.meta.total;
+    load.value = false;
   } else {
     tableData.value = [...initMessages.value];
+    dataVal.value = initaialdataVal.value;
   }
-}, 300);
+}, 100);
+
+// Debounced search
+// const debouncedSearch = debounce(() => {
+//   if (search.value) {
+//     const lowerSearch = search.value.toLowerCase();
+//     tableData.value = initMessages.value.filter((message) =>
+//       Object.entries(message).some(([key, value]) => {
+//         if (key === "user")
+//           return value?.username?.toLowerCase().includes(lowerSearch);
+//         if (typeof value === "string")
+//           return value.toLowerCase().includes(lowerSearch);
+//         return false;
+//       }),
+//     );
+//   } else {
+//     tableData.value = [...initMessages.value];
+//   }
+// }, 300);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
