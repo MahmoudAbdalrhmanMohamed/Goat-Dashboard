@@ -33,7 +33,7 @@
   </div>
   <!-- end:: Body -->
   <KTScrollTop />
-  <KTMessengerDrawer />
+  <!-- <KTMessengerDrawer /> -->
   <KTActivityDrawer />
   <KTCreateApp />
   <KTInviteFriendsModal />

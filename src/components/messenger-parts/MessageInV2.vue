@@ -5,7 +5,7 @@
       <!--begin::User-->
       <div class="d-flex align-items-center mb-2">
         <div class="symbol symbol-35px symbol-circle">
-          <img alt="Pic" :src="image" />
+          <img alt="Pic" :src="props.data.image || getDefaultAvatar()" />
         </div>
 
         <!--begin::Details-->
@@ -13,9 +13,11 @@
           <a
             href="#"
             class="fs-5 fw-bold text-gray-900 text-hover-primary me-1"
-            >{{ name }}</a
+            >{{ props.data.sender_type }}</a
           >
-          <span class="text-muted fs-7 mb-1">{{ time }}</span>
+          <span class="text-muted fs-7 mb-1">{{
+            formatDate(props.data.created_at)
+          }}</span>
         </div>
         <!--end::Details-->
       </div>
@@ -23,66 +25,31 @@
 
       <!--begin::Text-->
       <div
-        v-if="!isWorkshop"
-        class="p-5 rounded bg-light-info text-gray-900 fw-semibold mw-lg-400px text-start"
+        class="p-5 rounded bg-light-info text-gray-900 fw-semibold mw-lg-400px text-start position-relative"
         data-kt-element="message-text"
       >
-        {{ text }}
+        {{ props.data.message }}
       </div>
-      <!--end::Text-->
-
-      <!--begin::Workshop Info-->
-      <div v-if="isWorkshop" data-kt-element="message-text">
-        <a
-          :href="workshopLink"
-          class="text-decoration-none p-5 block rounded bg-light-info text-gray-900 fw-semibold mw-lg-400px text-start hover:bg-lime-600"
-        >
-          <div class="flex items-center">
-            <img
-              :src="workshopLogo"
-              alt="Workshop Logo"
-              class="symbol symbol-50px symbol-circle me-3 w-[80px] h-[80px]"
-            />
-            <div>
-              <div class="fs-5 fw-bold text-gray-900">{{ workshopName }}</div>
-              <div class="fs-7 text-muted">{{ workshopAddress }}</div>
-            </div>
-          </div>
-        </a>
-      </div>
-      <!--end::Workshop Info-->
     </div>
   </div>
   <!--end::Wrapper-->
 </template>
 
-<script lang="ts">
-import { defineComponent } from "vue";
+<script setup>
+import { defineProps } from "vue";
 
-export default defineComponent({
-  name: "message-in",
-  props: {
-    name: String,
-    image: String,
-    time: String,
-    text: String,
-    isWorkshop: Boolean,
-    workshopLogo: String,
-    workshopName: String,
-    workshopAddress: String,
-    workshopId: String,
-  },
-  computed: {
-    workshopLink() {
-      return `/apps/workshops/workshop/${this.workshopId}`;
-    },
-  },
+const props = defineProps({
+  data: Object,
 });
-</script>
 
-<style scoped>
-.workshop-message:hover {
-  background-color: #f0f0f0; /* Change this to your desired hover background color */
-  cursor: pointer;
-}
-</style>
+const getDefaultAvatar = () => {
+  return props.data.sender_type === "user"
+    ? "/media/avatars/blank.png"
+    : "/media/avatars/admin.png";
+};
+
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
+</script>

@@ -41,21 +41,6 @@
 
         <!--begin::Card toolbar-->
         <div class="card-toolbar">
-          <!--begin::Menu-->
-          <div class="me-2">
-            <button
-              class="btn btn-sm btn-icon btn-active-icon-primary"
-              data-kt-menu-trigger="click"
-              data-kt-menu-placement="bottom-end"
-              data-kt-menu-flip="top-end"
-            >
-              <i class="bi bi-three-dots fs-3"></i>
-            </button>
-            <Dropdown4></Dropdown4>
-          </div>
-          <!--end::Menu-->
-
-          <!--begin::Close-->
           <div
             class="btn btn-sm btn-icon btn-active-icon-primary"
             id="kt_drawer_chat_close"
@@ -72,32 +57,28 @@
       <div class="card-body" id="kt_drawer_chat_messenger_body">
         <!--begin::Messages-->
         <div
-          class="scroll-y me-n5 pe-5"
+          class="scroll-y h-full w-full h-fix"
           ref="messagesRef"
           data-kt-element="messages"
-          data-kt-scroll="true"
-          data-kt-scroll-activate="true"
-          data-kt-scroll-height="auto"
-          data-kt-scroll-dependencies="#kt_drawer_chat_messenger_header, #kt_drawer_chat_messenger_footer"
-          data-kt-scroll-wrappers="#kt_drawer_chat_messenger_body"
-          data-kt-scroll-offset="0px"
+          @scroll="handleScroll"
         >
+          <div v-if="loading" class="text-center py-2">
+            <span class="spinner-border spinner-border-sm"></span>
+          </div>
+
           <template v-for="(item, index) in messages" :key="index">
-            <MessageIn
-              ref="messagesInRef"
-              v-if="item.type === 'in'"
-              :name="item.name"
-              :image="item.image"
-              :time="item.time"
-              :text="item.text"
-            ></MessageIn>
-            <MessageOut
-              ref="messagesOutRef"
-              v-if="item.type === 'out'"
-              :image="item.image"
-              :time="item.time"
-              :text="item.text"
-            ></MessageOut>
+            <div class="position-relative">
+              <MessageIn
+                v-if="item.sender_type === 'user'"
+                :data="item"
+                @delete="deleteMessage(item.id)"
+              />
+              <MessageOut
+                v-if="item.sender_type === 'admin'"
+                :data="item"
+                @delete="deleteMessage(item.id)"
+              />
+            </div>
           </template>
         </div>
         <!--end::Messages-->
@@ -113,6 +94,7 @@
           placeholder="Type a message"
           v-model="newMessageText"
           @keydown.enter="addNewMessage"
+          :disabled="sending"
         />
         <!--end::Input-->
 
@@ -145,8 +127,13 @@
             class="btn btn-primary"
             type="button"
             data-kt-element="send"
+            :disabled="sending || !newMessageText.trim()"
           >
-            Send
+            <span
+              v-if="sending"
+              class="spinner-border spinner-border-sm"
+            ></span>
+            {{ sending ? "Sending..." : $t("Send") }}
           </button>
           <!--end::Send-->
         </div>
@@ -159,128 +146,255 @@
   <!--end::Chat drawer-->
 </template>
 
-<script lang="ts">
-import { getAssetPath } from "@/core/helpers/assets";
-import { defineComponent, ref } from "vue";
-import MessageIn from "@/components/messenger-parts/MessageIn.vue";
-import MessageOut from "@/components/messenger-parts/MessageOut.vue";
-import Dropdown4 from "@/components/dropdown/Dropdown4.vue";
+<script setup>
+import { ref, onMounted, nextTick, watch, onUnmounted } from "vue";
+import MessageIn from "@/components/messenger-parts/MessageInV2.vue";
+import MessageOut from "@/components/messenger-parts/MessageOutV2.vue";
+import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
+import Pusher from "pusher-js";
 
-interface KTMessage {
-  type: string;
-  name?: string;
-  image: string;
-  time: string;
-  text: string;
-}
+const { locale } = useI18n();
+const route = useRoute();
+const messagesRef = ref(null);
+const newMessageText = ref("");
+const sending = ref(false);
+const loading = ref(false);
+const page = ref(1);
+const lastPage = ref(1);
+const scrollPosition = ref(0);
+const messages = ref([]);
+const channel = ref(null);
+const pusherInstance = ref(null);
 
-export default defineComponent({
-  name: "upgrade-to-pro",
-  components: {
-    MessageIn,
-    MessageOut,
-    Dropdown4,
-  },
-  setup() {
-    const messagesRef = ref<null | HTMLElement>(null);
-    const messagesInRef = ref<null | HTMLElement>(null);
-    const messagesOutRef = ref<null | HTMLElement>(null);
+// Get auth token safely
+const getAuthToken = () => {
+  return localStorage.getItem("authToken") || "";
+};
 
-    const messages = ref<Array<KTMessage>>([
-      {
-        type: "in",
-        name: "Brian Cox",
-        image: getAssetPath("media/avatars/300-25.jpg"),
-        time: "5 Hours",
-        text: "How likely are you to recommend our company to your friends and family ?",
-      },
-      {
-        type: "out",
-        image: getAssetPath("media/avatars/300-1.jpg"),
-        time: "2 Hours",
-        text: "Hey there, we’re just writing to let you know that you’ve been subscribed to a repository on GitHub.",
-      },
-      {
-        type: "in",
-        name: "Brian Cox",
-        image: getAssetPath("media/avatars/300-25.jpg"),
-        time: "2 Hour",
-        text: "Ok, Understood!",
-      },
-      {
-        type: "out",
-        image: getAssetPath("media/avatars/300-1.jpg"),
-        time: "2 Hours",
-        text: "You’ll receive notifications for all issues, pull requests!",
-      },
-      {
-        type: "in",
-        name: "Brian Cox",
-        image: getAssetPath("media/avatars/300-25.jpg"),
-        time: "1 Hour",
-        text: "You can unwatch this repository immediately by clicking here: Keenthemes.com",
-      },
-      {
-        type: "out",
-        image: getAssetPath("media/avatars/300-1.jpg"),
-        time: "4 mins",
-        text: "Most purchased Business courses during this sale!",
-      },
-      {
-        type: "in",
-        name: "Brian Cox",
-        image: getAssetPath("media/avatars/300-25.jpg"),
-        time: "2 mins",
-        text: "Company BBQ to celebrate the last quater achievements and goals. Food and drinks provided",
-      },
-    ]);
+// Initialize Pusher safely with error handling
+const initializePusher = () => {
+  try {
+    const authToken = getAuthToken();
 
-    const newMessageText = ref("");
+    if (pusherInstance.value) {
+      pusherInstance.value.disconnect();
+    }
 
-    const addNewMessage = () => {
-      if (!newMessageText.value) {
-        return;
-      }
-      messages.value.push({
-        type: "out",
-        image: getAssetPath("media/avatars/300-1.jpg"),
-        time: "Just now",
-        text: newMessageText.value,
-      });
+    // Initialize Pusher with your credentials
+    pusherInstance.value = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY, {
+      cluster: "eu",
+      auth: {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+          Accept: "application/json",
+        },
+      },
+      forceTLS: true,
+    });
 
-      setTimeout(() => {
-        if (messagesRef.value) {
-          messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
+    // Unsubscribe from previous channel if exists
+    if (channel.value) {
+      channel.value.unbind_all();
+      channel.value.unsubscribe();
+    }
+
+    // Subscribe to private channel
+    channel.value = pusherInstance.value.subscribe(
+      `conversation.support.${route.params.id}`,
+    );
+
+    channel.value.bind("message.sent", (data) => {
+      handleNewMessage(data.message);
+    });
+  } catch (error) {
+    console.error("Error initializing Pusher:", error);
+  }
+};
+
+// Handle new message from Pusher
+const handleNewMessage = (message) => {
+  try {
+    messages.value = [...messages.value, message];
+
+    nextTick(() => {
+      if (messagesRef.value) {
+        const { scrollTop, scrollHeight, clientHeight } = messagesRef.value;
+        const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50;
+        if (isNearBottom) {
+          scrollToBottom();
         }
-      }, 1);
+      }
+    });
+  } catch (error) {
+    console.error("Error handling new message:", error);
+  }
+};
 
-      newMessageText.value = "";
-      setTimeout(() => {
-        messages.value.push({
-          type: "in",
-          name: "Ja Morant",
-          image: getAssetPath("media/avatars/300-25.jpg"),
-          time: "Just now",
-          text: "Thank you for your awesome support!",
-        });
-
-        setTimeout(() => {
-          if (messagesRef.value) {
-            messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
-          }
-        }, 1);
-      }, 2000);
-    };
-
-    return {
-      messages,
-      messagesRef,
-      newMessageText,
-      addNewMessage,
-      messagesInRef,
-      messagesOutRef,
-      getAssetPath,
-    };
+// Watch for route changes to reinitialize Pusher
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      initializePusher();
+      fetchData(1, true);
+    }
   },
+);
+
+const fetchData = async (pageNum = 1, reset = false) => {
+  try {
+    loading.value = true;
+    const authToken = getAuthToken();
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/conversations/${route.params.id}/messages?page=${pageNum}`,
+      {
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${authToken}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch data");
+    }
+
+    const result = await response.json();
+    if (result.status && result.data) {
+      if (reset) {
+        messages.value = result.data.data;
+      } else {
+        messages.value = [...result.data.data, ...messages.value];
+      }
+      lastPage.value = result.data.meta.total_pages;
+
+      if (pageNum === 1 || reset) {
+        nextTick(() => {
+          scrollToBottom();
+        });
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const addNewMessage = async () => {
+  if (!newMessageText.value.trim() || sending.value) return;
+
+  try {
+    sending.value = true;
+    const authToken = getAuthToken();
+
+    // Optimistically add the message
+    const tempMessage = {
+      id: Date.now().toString(), // temporary ID
+      message: newMessageText.value,
+      sender_type: "admin",
+      created_at: new Date().toISOString(),
+      is_temp: true,
+    };
+
+    messages.value = [...messages.value, tempMessage];
+
+    scrollToBottom();
+
+    // Send via API
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/conversations/${route.params.id}/messages`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-localization": locale.value,
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          message: newMessageText.value,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to send message");
+    }
+    newMessageText.value = "";
+    const result = await response.json();
+    if (result.status) {
+      // Remove temp message and add the real one
+      messages.value = messages.value.filter((msg) => !msg.is_temp);
+      messages.value = [...messages.value, result.data];
+    }
+  } catch (error) {
+    console.error("Error sending message:", error);
+    // Remove temp message if error
+    messages.value = messages.value.filter((msg) => !msg.is_temp);
+  } finally {
+    sending.value = false;
+  }
+};
+
+const deleteMessage = async (messageId) => {
+  try {
+    const authToken = getAuthToken();
+
+    // Optimistically remove the message
+    messages.value = messages.value.filter((msg) => msg.id !== messageId);
+
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/messages/${messageId}`,
+      {
+        method: "DELETE",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${authToken}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to delete message");
+    }
+
+    const result = await response.json();
+    if (!result.status) {
+      // If deletion failed, reload messages
+      fetchData(1, true);
+    }
+  } catch (error) {
+    console.error("Error deleting message:", error);
+    fetchData(1, true);
+  }
+};
+
+const scrollToBottom = () => {
+  if (messagesRef.value) {
+    messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
+  }
+};
+
+onMounted(() => {
+  initializePusher();
+  fetchData();
+});
+
+onUnmounted(() => {
+  // Clean up Pusher connection
+  if (channel.value) {
+    channel.value.unbind_all();
+    channel.value.unsubscribe();
+  }
+  if (pusherInstance.value) {
+    pusherInstance.value.disconnect();
+  }
 });
 </script>
+<style>
+.h-fix {
+  height: 65vh !important;
+  overflow-y: auto;
+}
+</style>

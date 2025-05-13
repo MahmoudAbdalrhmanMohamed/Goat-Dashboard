@@ -36,7 +36,7 @@
         <div class="card-body pt-5" id="kt_chat_contacts_body">
           <!--begin::List-->
           <div
-            class="scroll-y me-n5 pe-5 h-200px h-lg-auto"
+            class="scroll-y h-[300px] md:h-full"
             data-kt-scroll="true"
             data-kt-scroll-activate="{default: false, lg: true}"
             data-kt-scroll-max-height="auto"
@@ -182,22 +182,6 @@
           </div>
           <!--end::Title-->
 
-          <!--begin::Card toolbar-->
-          <div class="card-toolbar">
-            <!--begin::Menu-->
-            <div class="me-n3">
-              <button
-                class="btn btn-sm btn-icon btn-active-light-primary"
-                data-kt-menu-trigger="click"
-                data-kt-menu-placement="bottom-end"
-                data-kt-menu-flip="top-end"
-              >
-                <i class="bi bi-three-dots fs-2"></i>
-              </button>
-              <Dropdown4></Dropdown4>
-            </div>
-            <!--end::Menu-->
-          </div>
           <!--end::Card toolbar-->
         </div>
         <!--end::Card header-->
@@ -206,7 +190,7 @@
         <div class="card-body" id="kt_chat_messenger_body">
           <!--begin::Messages-->
           <div
-            class="scroll-y me-n5 pe-5 h-300px h-lg-auto"
+            class="scroll-y h-[300px] md:h-full"
             ref="messagesRef"
             data-kt-element="messages"
             data-kt-scroll="true"
@@ -236,57 +220,6 @@
           </div>
           <!--end::Messages-->
         </div>
-        <!--end::Card body-->
-
-        <!--begin::Card footer-->
-        <!-- <div class="card-footer pt-4" id="kt_chat_messenger_footer">
-         begin::Input
-          <input
-            v-model="newMessageText"
-            @keydown.enter="addNewMessage"
-            class="form-control form-control-flush mb-3"
-            data-kt-element="input"
-            placeholder="Type a message"
-          />
-         end::Input
-
-         begin:Toolbar
-          <div class="d-flex flex-stack">
-            begin::Actions
-            <div class="d-flex align-items-center me-2">
-              <button
-                class="btn btn-sm btn-icon btn-active-light-primary me-1"
-                type="button"
-                data-bs-toggle="tooltip"
-                title="Coming soon"
-              >
-                <i class="bi bi-paperclip fs-3"></i>
-              </button>
-              <button
-                class="btn btn-sm btn-icon btn-active-light-primary me-1"
-                type="button"
-                data-bs-toggle="tooltip"
-                title="Coming soon"
-              >
-                <i class="bi bi-upload fs-3"></i>
-              </button>
-            </div>
-           end::Actions
-
-            begin::Send
-            <button
-              @click="addNewMessage"
-              class="btn btn-primary"
-              type="button"
-              data-kt-element="send"
-            >
-              Send
-            </button>
-            end::Send
-          </div>
-         Toolbar
-        </div> -->
-        <!--end::Card footer-->
       </div>
       <!--end::Messenger-->
     </div>
@@ -301,8 +234,8 @@ import { computed, defineComponent, ref } from "vue";
 import { useRoute } from "vue-router";
 import Dropdown4 from "@/components/dropdown/Dropdown4.vue";
 import contacts from "@/core/data/contacts";
-import MessageIn from "@/components/messenger-parts/MessageIn.vue";
-import MessageOut from "@/components/messenger-parts/MessageOut.vue";
+import MessageIn from "@/components/messenger-parts/MessageInV2.vue";
+import MessageOut from "@/components/messenger-parts/MessageOutV2.vue";
 
 interface KTMessage {
   type: string;

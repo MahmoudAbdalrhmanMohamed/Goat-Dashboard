@@ -2,6 +2,10 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    Send: "Send",
+    searchConversations: "searchConversations",
+    last_message: "last message",
+    sender_type: "sender type",
     searchSupportMessages: "Search Support Messages",
     subject: "Subject",
     message: "Message",
@@ -683,6 +687,10 @@ const messages = {
   },
 
   ar: {
+    Send: "إرسال",
+    searchConversations: "بحث المحادثات",
+    last_message: "آخر رسالة",
+    sender_type: "نوع المرسل",
     searchSupportMessages: "بحث رسائل الدعم",
     subject: "الموضوع",
     message: "الرسالة",

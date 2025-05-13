@@ -9,28 +9,28 @@
       >
         <Widget11V2
           :usersCount="dataToShow.user.username"
-          :description="$t('user')"
+          :description="$t('username')"
           bgColor="#1f6f78"
           className="h-full pb-24"
           tanslated="translated"
         />
         <Widget11
-          :usersCount="dataToShow.reporter.username"
-          :description="$t('reporter')"
+          :usersCount="dataToShow.last_message.message"
+          :description="$t('last_message')"
           tanslated="translated"
           bgColor="#430f58"
           className="h-full pb-24"
         />
         <!-- Card 3 -->
         <Widget1
-          :usersCount="dataToShow.type"
-          :description="$t('type')"
+          :usersCount="dataToShow.last_message.sender_type"
+          :description="$t('sender_type')"
           bgColor="#F1416C"
           :bgImage="getAssetPath('media/patterns/vector-1.png')"
           className="h-full pb-24"
         />
         <!-- Card 4 -->
-        <Widget111
+        <!-- <Widget111
           :usersCount="dataToShow.status"
           :description="$t('status')"
           className="h-full pb-24"
@@ -39,11 +39,12 @@
           :usersCount="dataToShow.created_at"
           :description="$t('created_at')"
           className="h-full pb-24"
-        />
+        /> -->
       </div>
       <div class="card">
-        <div class="card-head">{{ $t("chat") }}</div>
         <div class="card-body">
+          <div class="">{{ $t("chat") }}</div>
+
           <div class="app-navbar-item mt-2">
             <!--begin::Menu wrapper-->
             <div
@@ -101,7 +102,7 @@ const route = useRoute();
 const fetchData = async () => {
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/reports/${route.params.id}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/conversations/${route.params.id}`,
       {
         headers: {
           "X-localization": locale.value, // or use locale.value if you have i18n setup
