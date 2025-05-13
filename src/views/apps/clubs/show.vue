@@ -77,8 +77,12 @@
         <!-- Year Column -->
         <template v-slot:image="{ row: publisher }">
           <img
-            :src="publisher.image"
+            :src="publisher.image || '/media/clubs/default-club.png'"
             :alt="publisher.name"
+            @error="
+              console.log('test');
+              publisher.image = '/media/clubs/default-club.png';
+            "
             class="w-40 h-40 rounded-full"
           />
         </template>
