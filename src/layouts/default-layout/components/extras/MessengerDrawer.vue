@@ -152,7 +152,29 @@ import MessageIn from "@/components/messenger-parts/MessageInV2.vue";
 import MessageOut from "@/components/messenger-parts/MessageOutV2.vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+
+const handleScroll = async () => {
+  const el = messagesRef.value;
+
+  if (!el || loading.value || page.value >= lastPage.value) return;
+
+  const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
+
+  if (nearBottom) {
+    const oldHeight = el.scrollHeight;
+
+    page.value += 1;
+    await fetchData(page.value);
+
+    nextTick(() => {
+      const newHeight = el.scrollHeight;
+      // Scroll up a bit to maintain position (optional)
+      el.scrollTop = oldHeight - el.clientHeight;
+    });
+  }
+};
 
 const { locale } = useI18n();
 const route = useRoute();
@@ -173,6 +195,7 @@ const getAuthToken = () => {
 };
 
 // Initialize Pusher safely with error handling
+
 const initializePusher = () => {
   try {
     const authToken = getAuthToken();
@@ -181,34 +204,41 @@ const initializePusher = () => {
       pusherInstance.value.disconnect();
     }
 
-    // Initialize Pusher with your credentials
     pusherInstance.value = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY, {
       cluster: "eu",
-      auth: {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-          Accept: "application/json",
-        },
-      },
       forceTLS: true,
+      // authEndpoint: `${import.meta.env.VITE_APP_API_URL_NEW}/broadcasting/auth`, // Laravel default
+      // auth: {
+      //   headers: {
+      //     Authorization: `Bearer ${authToken}`,
+      //     "X-localization": locale.value,
+      //   },
+      // },
     });
 
-    // Unsubscribe from previous channel if exists
-    if (channel.value) {
-      channel.value.unbind_all();
-      channel.value.unsubscribe();
-    }
+    console.log(pusherInstance.value);
 
-    // Subscribe to private channel
+    // Subscribe to channel
+    // channel.value = pusherInstance.value.subscribe(
+    //   `private-conversation.support.${route.params.id}`,
+    // );
     channel.value = pusherInstance.value.subscribe(
       `conversation.support.${route.params.id}`,
     );
+
+    channel.value.bind("pusher:subscription_error", (status) => {
+      console.error("Subscription error:", status);
+    });
+
+    channel.value.bind("pusher:subscription_succeeded", () => {
+      console.log("Subscribed successfully");
+    });
 
     channel.value.bind("message.sent", (data) => {
       handleNewMessage(data.message);
     });
   } catch (error) {
-    console.error("Error initializing Pusher:", error);
+    console.error("Pusher init error:", error);
   }
 };
 
@@ -265,7 +295,7 @@ const fetchData = async (pageNum = 1, reset = false) => {
       if (reset) {
         messages.value = result.data.data;
       } else {
-        messages.value = [...result.data.data, ...messages.value];
+        messages.value = [...messages.value, ...result.data.data];
       }
       lastPage.value = result.data.meta.total_pages;
 

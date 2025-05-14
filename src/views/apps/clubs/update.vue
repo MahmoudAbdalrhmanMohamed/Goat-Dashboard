@@ -25,6 +25,8 @@
           }}</label>
           <el-form-item :prop="`description`">
             <el-input
+              type="textarea"
+              :rows="5"
               class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
               v-model="formData.description"
               autocomplete="off"
