@@ -53,8 +53,6 @@
 
     <!-- Table -->
     <div class="card-body pt-0">
-      <ListsWidget2 widget-classes="card-xl-stretch mb-xl-8"></ListsWidget2>
-      
       <Datatable
         @on-sort="sort"
         @on-items-select="onItemSelect"
@@ -137,7 +135,6 @@
 </template>
 
 <script setup>
-
 import { ref, watch, onMounted, computed } from "vue";
 import { Dropdown } from "bootstrap";
 import { useI18n } from "vue-i18n";

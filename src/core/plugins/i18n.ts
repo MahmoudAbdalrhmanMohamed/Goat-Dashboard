@@ -2,9 +2,12 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    lastMessage: "Last Message",
+    image_file: "Image File",
+    pdf_file: "Pdf File",
     Send: "Send",
-    searchConversations: "searchConversations",
-    last_message: "last message",
+    searchConversations: "Search Conversations",
+    last_message: "Last Message",
     sender_type: "sender type",
     searchSupportMessages: "Search Support Messages",
     subject: "Subject",
@@ -687,6 +690,9 @@ const messages = {
   },
 
   ar: {
+    lastMessage: "آخر رسالة",
+    image_file: "ملف صورة",
+    pdf_file: "ملف PDF",
     Send: "إرسال",
     searchConversations: "بحث المحادثات",
     last_message: "آخر رسالة",

@@ -12,7 +12,7 @@
       <div class="text-gray-900 order-2 order-md-1">
         <span class="text-muted fw-semibold me-1">2024©</span>
         <a
-          href="https://www.megatron-soft.com/"
+          href="https://www.megatron-soft.com/en"
           target="_blank"
           class="text-gray-800 text-hover-primary"
           >Megatron</a
@@ -21,7 +21,7 @@
       <ul class="menu menu-gray-600 menu-hover-primary fw-semibold order-1">
         <li class="menu-item">
           <a
-            href="https://www.megatron-soft.com/about"
+            href="https://www.megatron-soft.com/en/about-us"
             target="_blank"
             class="menu-link px-2"
             >{{ $t("about") }}</a
@@ -29,7 +29,7 @@
         </li>
         <li class="menu-item">
           <a
-            href="https://www.megatron-soft.com/contact-us"
+            href="https://www.megatron-soft.com/en/contact-us"
             target="_blank"
             class="menu-link px-2"
             >{{ $t("support") }}</a

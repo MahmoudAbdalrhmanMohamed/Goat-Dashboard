@@ -62,10 +62,9 @@
           data-kt-element="messages"
           @scroll="handleScroll"
         >
-          <div v-if="loading" class="text-center py-2">
+          <div v-if="loadingTop" class="text-center py-2">
             <span class="spinner-border spinner-border-sm"></span>
           </div>
-
           <template v-for="(item, index) in messages" :key="index">
             <div class="position-relative">
               <MessageIn
@@ -80,6 +79,12 @@
               />
             </div>
           </template>
+          <div v-if="loading" class="text-center py-2">
+            <span class="spinner-border spinner-border-sm"></span>
+          </div>
+          <div v-if="page >= lastPage" class="text-center py-2">
+            <span class="">{{ $t("lastMessage") }}</span>
+          </div>
         </div>
         <!--end::Messages-->
       </div>
@@ -102,7 +107,7 @@
         <div class="d-flex flex-stack">
           <!--begin::Actions-->
           <div class="d-flex align-items-center me-2">
-            <button
+            <!-- <button
               class="btn btn-sm btn-icon btn-active-light-primary me-1"
               type="button"
               data-bs-toggle="tooltip"
@@ -117,7 +122,7 @@
               title="Coming soon"
             >
               <i class="bi bi-upload fs-3"></i>
-            </button>
+            </button> -->
           </div>
           <!--end::Actions-->
 
@@ -155,126 +160,65 @@ import { useI18n } from "vue-i18n";
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 
-const handleScroll = async () => {
-  const el = messagesRef.value;
-
-  if (!el || loading.value || page.value >= lastPage.value) return;
-
-  const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
-
-  if (nearBottom) {
-    const oldHeight = el.scrollHeight;
-
-    page.value += 1;
-    await fetchData(page.value);
-
-    nextTick(() => {
-      const newHeight = el.scrollHeight;
-      // Scroll up a bit to maintain position (optional)
-      el.scrollTop = oldHeight - el.clientHeight;
-    });
-  }
-};
-
 const { locale } = useI18n();
 const route = useRoute();
 const messagesRef = ref(null);
 const newMessageText = ref("");
 const sending = ref(false);
 const loading = ref(false);
+const loadingTop = ref(false);
 const page = ref(1);
 const lastPage = ref(1);
-const scrollPosition = ref(0);
 const messages = ref([]);
 const channel = ref(null);
 const pusherInstance = ref(null);
+const isScrolling = ref(false);
+const prevScrollHeight = ref(0);
+
+const handleScroll = async () => {
+  const el = messagesRef.value;
+  if (!el || isScrolling.value) return;
+
+  // Check if scrolled to top (for loading older messages)
+  if (el.scrollTop < 100 && page.value < lastPage.value && !loadingTop.value) {
+    loadingTop.value = true;
+    prevScrollHeight.value = el.scrollHeight;
+
+    try {
+      const nextPage = page.value + 1;
+      const response = await fetchMessages(nextPage);
+
+      if (response.data && response.data.data.length > 0) {
+        // Add older messages to the beginning
+        messages.value.unshift(...response.data.data);
+        page.value = nextPage;
+
+        // Maintain scroll position after loading
+        nextTick(() => {
+          el.scrollTop = el.scrollHeight - prevScrollHeight.value;
+        });
+      }
+    } catch (error) {
+      console.error("Error loading older messages:", error);
+    } finally {
+      loadingTop.value = false;
+    }
+  }
+
+  // Check if scrolled to bottom (for auto-scroll to bottom)
+  const isNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
+  if (isNearBottom) {
+    // You can add logic here if needed when user scrolls to bottom
+  }
+};
 
 // Get auth token safely
 const getAuthToken = () => {
   return localStorage.getItem("authToken") || "";
 };
 
-// Initialize Pusher safely with error handling
-
-const initializePusher = () => {
+const fetchMessages = async (pageNum = 1) => {
   try {
-    const authToken = getAuthToken();
-
-    if (pusherInstance.value) {
-      pusherInstance.value.disconnect();
-    }
-
-    pusherInstance.value = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY, {
-      cluster: "eu",
-      forceTLS: true,
-      // authEndpoint: `${import.meta.env.VITE_APP_API_URL_NEW}/broadcasting/auth`, // Laravel default
-      // auth: {
-      //   headers: {
-      //     Authorization: `Bearer ${authToken}`,
-      //     "X-localization": locale.value,
-      //   },
-      // },
-    });
-
-    console.log(pusherInstance.value);
-
-    // Subscribe to channel
-    // channel.value = pusherInstance.value.subscribe(
-    //   `private-conversation.support.${route.params.id}`,
-    // );
-    channel.value = pusherInstance.value.subscribe(
-      `conversation.support.${route.params.id}`,
-    );
-
-    channel.value.bind("pusher:subscription_error", (status) => {
-      console.error("Subscription error:", status);
-    });
-
-    channel.value.bind("pusher:subscription_succeeded", () => {
-      console.log("Subscribed successfully");
-    });
-
-    channel.value.bind("message.sent", (data) => {
-      handleNewMessage(data.message);
-    });
-  } catch (error) {
-    console.error("Pusher init error:", error);
-  }
-};
-
-// Handle new message from Pusher
-const handleNewMessage = (message) => {
-  try {
-    messages.value = [...messages.value, message];
-
-    nextTick(() => {
-      if (messagesRef.value) {
-        const { scrollTop, scrollHeight, clientHeight } = messagesRef.value;
-        const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50;
-        if (isNearBottom) {
-          scrollToBottom();
-        }
-      }
-    });
-  } catch (error) {
-    console.error("Error handling new message:", error);
-  }
-};
-
-// Watch for route changes to reinitialize Pusher
-watch(
-  () => route.params.id,
-  (newId) => {
-    if (newId) {
-      initializePusher();
-      fetchData(1, true);
-    }
-  },
-);
-
-const fetchData = async (pageNum = 1, reset = false) => {
-  try {
-    loading.value = true;
     const authToken = getAuthToken();
     const response = await fetch(
       `${import.meta.env.VITE_APP_API_URL_NEW}/conversations/${route.params.id}/messages?page=${pageNum}`,
@@ -290,29 +234,103 @@ const fetchData = async (pageNum = 1, reset = false) => {
       throw new Error("Failed to fetch data");
     }
 
-    const result = await response.json();
-    if (result.status && result.data) {
-      if (reset) {
-        messages.value = result.data.data;
-      } else {
-        messages.value = [...messages.value, ...result.data.data];
-      }
-      lastPage.value = result.data.meta.total_pages;
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching messages:", error);
+    throw error;
+  }
+};
 
-      if (pageNum === 1 || reset) {
-        nextTick(() => {
-          scrollToBottom();
-        });
-      }
+// Initialize Pusher safely with error handling
+const initializePusher = () => {
+  try {
+    const authToken = getAuthToken();
+
+    if (pusherInstance.value) {
+      pusherInstance.value.disconnect();
+    }
+
+    pusherInstance.value = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY, {
+      cluster: "eu",
+      forceTLS: true,
+      authTransport: "ajax",
+      authEndpoint: `${import.meta.env.VITE_APP_API_URL_NEW}/broadcasting/auth`,
+      auth: {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+          "X-localization": locale.value,
+        },
+      },
+    });
+    channel.value = pusherInstance.value.subscribe(
+      `private-conversation.support.${route.params.id}`,
+    );
+
+    channel.value = pusherInstance.value.subscribe(`conversation.support.1`);
+
+    channel.value.bind("pusher:subscription_error", (status) => {
+      console.error("Subscription error:", status);
+    });
+
+    channel.value.bind("pusher:subscription_succeeded", () => {
+      console.log("Subscribed successfully");
+    });
+
+    channel.value.bind("message.sent", (data) => {
+      handleNewMessage(data);
+    });
+  } catch (error) {
+    console.error("Pusher init error:", error);
+  }
+};
+
+// Handle new message from Pusher
+const handleNewMessage = (message) => {
+  try {
+    if (message.sender_type === "user") {
+      messages.value.push(message);
+    }
+    nextTick(() => {
+      scrollToBottom();
+    });
+  } catch (error) {
+    console.error("Error handling new message:", error);
+  }
+};
+
+// Watch for route changes to reinitialize Pusher
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      initializePusher();
+      loadInitialMessages();
+    }
+  },
+);
+
+const loadInitialMessages = async () => {
+  try {
+    loading.value = true;
+    const result = await fetchMessages(1);
+
+    if (result.status && result.data) {
+      messages.value = [...result.data.data.reverse()];
+      lastPage.value = result.data.meta.total_pages;
+      page.value = 1;
+
+      nextTick(() => {
+        scrollToBottom();
+      });
     }
   } catch (error) {
-    console.error("Error fetching data:", error);
+    console.error("Error loading initial messages:", error);
   } finally {
     loading.value = false;
   }
 };
 
-const addNewMessage = async () => {
+const addNewMessage = async (type = "admin") => {
   if (!newMessageText.value.trim() || sending.value) return;
 
   try {
@@ -323,13 +341,12 @@ const addNewMessage = async () => {
     const tempMessage = {
       id: Date.now().toString(), // temporary ID
       message: newMessageText.value,
-      sender_type: "admin",
+      sender_type: type,
       created_at: new Date().toISOString(),
       is_temp: true,
     };
 
-    messages.value = [...messages.value, tempMessage];
-
+    messages.value.push(tempMessage);
     scrollToBottom();
 
     // Send via API
@@ -351,12 +368,14 @@ const addNewMessage = async () => {
     if (!response.ok) {
       throw new Error("Failed to send message");
     }
+
     newMessageText.value = "";
     const result = await response.json();
+
     if (result.status) {
       // Remove temp message and add the real one
       messages.value = messages.value.filter((msg) => !msg.is_temp);
-      messages.value = [...messages.value, result.data];
+      messages.value.push(result.data);
     }
   } catch (error) {
     console.error("Error sending message:", error);
@@ -392,23 +411,28 @@ const deleteMessage = async (messageId) => {
     const result = await response.json();
     if (!result.status) {
       // If deletion failed, reload messages
-      fetchData(1, true);
+      loadInitialMessages();
     }
   } catch (error) {
     console.error("Error deleting message:", error);
-    fetchData(1, true);
+    loadInitialMessages();
   }
 };
 
 const scrollToBottom = () => {
   if (messagesRef.value) {
+    isScrolling.value = true;
     messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
+    // Use a small timeout to ensure scroll completes
+    setTimeout(() => {
+      isScrolling.value = false;
+    }, 100);
   }
 };
 
 onMounted(() => {
   initializePusher();
-  fetchData();
+  loadInitialMessages();
 });
 
 onUnmounted(() => {
@@ -422,6 +446,7 @@ onUnmounted(() => {
   }
 });
 </script>
+
 <style>
 .h-fix {
   height: 65vh !important;

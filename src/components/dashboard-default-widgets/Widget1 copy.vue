@@ -9,7 +9,9 @@
       <!--begin::Title-->
       <div class="card-title d-flex flex-column">
         <!--begin::Amount-->
-        <span class="fs-2hx fw-bold text-white me-2 lh-1 ls-n2">69</span>
+        <span class="fs-2hx fw-bold text-white me-2 lh-1 ls-n2">{{
+          usersCount
+        }}</span>
         <!--end::Amount-->
 
         <!--begin::Subtitle-->
@@ -25,8 +27,7 @@
     <!--begin::Card body-->
     <div class="card-body d-flex align-items-end pt-0">
       <!--begin::Progress-->
-     
-      
+
       <!--end::Progress-->
     </div>
     <!--end::Card body-->
@@ -44,6 +45,7 @@ export default defineComponent({
     bgColor: { type: String, required: false, default: "#080655" },
     bgImage: { type: String, required: false },
     description: { type: String, required: true },
+    usersCount: { required: true },
   },
 });
 </script>
