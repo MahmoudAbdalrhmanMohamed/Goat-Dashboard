@@ -8,70 +8,57 @@ const MainMenuConfig: Array<MenuItem> = [
     bootstrapIcon: "abstract-31",
   },
   {
-    sectionTitle: "apps",
-    route: "/apps",
-    keenthemesIcon: "abstract-30",
-    bootstrapIcon: "abstract-30",
+    heading: "reels",
+    route: "/reels/reels",
+    keenthemesIcon: "abstract-29",
+    bootstrapIcon: "abstract-29",
+  },
+
+  {
+    sectionTitle: "clubs",
+    route: "/clubs",
+    keenthemesIcon: "abstract-19",
+    bootstrapIcon: "abstract-19",
     pages: [
       {
-        sectionTitle: "sports",
-        route: "/sports",
-        keenthemesIcon: "abstract-29",
-        bootstrapIcon: "abstract-29",
-        sub: [
-          {
-            heading: "sports",
-            route: "/apps/sports/all",
-          },
-          {
-            heading: "addSports",
-            route: "/apps/sports/addSports",
-          },
-        ],
+        heading: "clubs",
+        route: "/apps/clubs/all",
       },
       {
-        sectionTitle: "positions",
-        route: "/positions",
-        keenthemesIcon: "basket",
-        bootstrapIcon: "bi-arrow-right",
-        sub: [
-          {
-            heading: "positions",
-            route: "/apps/positions/all",
-          },
-          {
-            heading: "add",
-            route: "/apps/positions/add",
-          },
-        ],
+        heading: "add",
+        route: "/apps/clubs/add",
+      },
+    ],
+  },
+  {
+    sectionTitle: "sports",
+    route: "/sports",
+    keenthemesIcon: "abstract-23",
+    bootstrapIcon: "abstract-23",
+    pages: [
+      {
+        heading: "sports",
+        route: "/apps/sports/all",
       },
       {
-        sectionTitle: "clubs",
-        route: "/clubs",
-        keenthemesIcon: "calendar-8",
-        bootstrapIcon: "bi-arrow-right",
-        sub: [
-          {
-            heading: "clubs",
-            route: "/apps/clubs/all",
-          },
-          {
-            heading: "add",
-            route: "/apps/clubs/add",
-          },
-        ],
+        heading: "addSports",
+        route: "/apps/sports/addSports",
+      },
+    ],
+  },
+  {
+    sectionTitle: "positions",
+    route: "/positions",
+    keenthemesIcon: "abstract-22",
+    bootstrapIcon: "abstract-22",
+    pages: [
+      {
+        heading: "positions",
+        route: "/apps/positions/all",
       },
       {
-        sectionTitle: "reels",
-        route: "/reels",
-        keenthemesIcon: "message-text-2",
-        bootstrapIcon: "bi-arrow-right",
-        sub: [
-          {
-            heading: "reels",
-            route: "/reels/reels",
-          },
-        ],
+        heading: "add",
+        route: "/apps/positions/add",
       },
     ],
   },
@@ -83,28 +70,12 @@ const MainMenuConfig: Array<MenuItem> = [
     bootstrapIcon: "abstract-24",
     pages: [
       {
-        sectionTitle: "reports",
-        route: "/reports",
-        keenthemesIcon: "abstract-24",
-        bootstrapIcon: "abstract-24",
-        sub: [
-          {
-            heading: "reports",
-            route: "/apps/reports/all",
-          },
-        ],
+        heading: "reports",
+        route: "/apps/reports/all",
       },
       {
-        sectionTitle: "messages",
-        route: "/messages",
-        keenthemesIcon: "abstract-23",
-        bootstrapIcon: "abstract-23",
-        sub: [
-          {
-            heading: "messages",
-            route: "/apps/messages/all",
-          },
-        ],
+        heading: "messages",
+        route: "/apps/messages/all",
       },
     ],
   },
