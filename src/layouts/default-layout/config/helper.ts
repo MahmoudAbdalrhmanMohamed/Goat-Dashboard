@@ -39,7 +39,7 @@ export const themeConfigValue = computed<"system" | "dark" | "light">(() => {
  * @returns {boolean}
  */
 export const displaySidebar = computed(() => {
-  return useConfigStore().getLayoutConfig("sidebar.display");
+  return !!useConfigStore().getLayoutConfig("sidebar.display");
 });
 
 /**
