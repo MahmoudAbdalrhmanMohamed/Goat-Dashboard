@@ -266,7 +266,7 @@ const initializePusher = () => {
       `private-conversation.support.${route.params.id}`,
     );
 
-    channel.value = pusherInstance.value.subscribe(`conversation.support.1`);
+    //channel.value = pusherInstance.value.subscribe(`conversation.support.1`);
 
     channel.value.bind("pusher:subscription_error", (status) => {
       console.error("Subscription error:", status);
