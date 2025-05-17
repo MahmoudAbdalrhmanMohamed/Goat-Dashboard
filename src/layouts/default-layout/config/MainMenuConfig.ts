@@ -91,37 +91,37 @@ const MainMenuConfig: Array<MenuItem> = [
       },
     ],
   },
-  //  {
-  //   sectionTitle: "admins",
-  //   route: "/admins",
-  //   keenthemesIcon: "abstract-17",
-  //   bootstrapIcon: "abstract-17",
-  //   pages: [
-  //     {
-  //       sectionTitle: "admins",
-  //       route: "/admins",
-  //       keenthemesIcon: "abstract-16",
-  //       sub: [
-  //         {
-  //           heading: "Admins",
-  //           route: "/apps/admins/all",
-  //         },
-  //         {
-  //           heading: "Roles",
-  //           route: "/apps/roles/all",
-  //         },
-  //         {
-  //           heading: "addAdmins",
-  //           route: "/apps/admins/addAdmins",
-  //         },
-  //         {
-  //           heading: "addRole",
-  //           route: "/apps/admins/addRole",
-  //         },
-  //       ],
-  //     },
-  //   ],
-  // },
+   {
+    sectionTitle: "admins",
+    route: "/admins",
+    keenthemesIcon: "abstract-17",
+    bootstrapIcon: "abstract-17",
+    pages: [
+      {
+        sectionTitle: "admins",
+        route: "/admins",
+        keenthemesIcon: "abstract-16",
+        sub: [
+          {
+            heading: "Admins",
+            route: "/apps/admins/all",
+          },
+          {
+            heading: "Roles",
+            route: "/apps/roles/all",
+          },
+          {
+            heading: "addAdmins",
+            route: "/apps/admins/addAdmins",
+          },
+          {
+            heading: "addRole",
+            route: "/apps/admins/addRole",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export default MainMenuConfig;

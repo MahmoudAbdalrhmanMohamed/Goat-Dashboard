@@ -82,11 +82,6 @@
               </div>
             </div>
           </div>
-          <!--end::Details content-->
-
-          <!--begin::Accept/Reject Buttons-->
-
-          <!--end::Accept/Reject Buttons-->
         </div>
         <!--end::Card body-->
       </div>
