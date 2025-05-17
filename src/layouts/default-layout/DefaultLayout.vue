@@ -9,8 +9,8 @@
         id="kt_content"
         class="d-flex flex-column-fluid align-items-start"
         :class="{
-          'container-fluid': contentWidthFluid,
-          'container-xxl': !contentWidthFluid,
+          'container-fluid': !contentWidthFluid,
+          'container-xxl': contentWidthFluid,
         }"
       >
         <KTAside
