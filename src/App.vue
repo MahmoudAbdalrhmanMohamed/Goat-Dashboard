@@ -71,5 +71,10 @@ export default defineComponent({
 #app {
   display: contents;
 }
+
+@media (min-width: 1400px) {
+  .sidebar-enabled .wrapper {
+    padding-right: 0px !important;
+  }
+}
 </style>
-@/layouts/default-layout/config/config
