@@ -758,7 +758,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  document.title = `${to.meta.pageTitle} | ${import.meta.env.VITE_APP_NAME}`;
+  document.title = `${to.meta.pageTitle} | GOAT`;
 
   const token = localStorage.getItem("authToken");
   const role = localStorage.getItem("role");
