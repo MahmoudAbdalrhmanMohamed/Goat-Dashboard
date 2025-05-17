@@ -11,7 +11,7 @@
       <!-- begin:: Content -->
       <div
         id="kt_content"
-        class="d-flex flex-column-fluid align-items-start container-fluid"
+        class="d-flex flex-column-fluid align-items-start container-xxl"
       >
         <KTAside
           v-if="asideEnabled"
