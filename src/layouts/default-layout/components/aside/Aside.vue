@@ -54,13 +54,13 @@
             <a
               href="#"
               class="text-gray-800 text-hover-primary fs-6 fw-bold lh-1"
-              >Paul Melone</a
+              >Admin</a
             >
             <!--end::Name-->
 
             <!--begin::Major-->
             <span class="text-muted fw-semibold d-block fs-7 lh-1"
-              >Python Dev</span
+              >Admin User</span
             >
             <!--end::Major-->
           </div>
