@@ -1,11 +1,15 @@
 <template>
-  <div class="card card-flush" :class="className">
+  <div
+    :class="widgetClasses"
+    class="card theme-dark-bg-body"
+    :style="`background-color: ${widgetColor}`"
+  >
     <!--begin::Header-->
     <div class="card-header pt-7">
       <!--begin::Title-->
       <h3 class="card-title align-items-start flex-column">
-        <span class="card-label fw-bold text-gray-800">{{
-          $t("Number Of New contacts")
+        <span class="card-label fw-bold text-gray-600 light:text-black">{{
+          $t("Number Of New users")
         }}</span>
       </h3>
     </div>
@@ -16,27 +20,30 @@
         <table class="table table-row-dashed align-middle gs-0 gy-3 my-0">
           <!--begin::Table head-->
           <thead>
-            <tr class="fs-7 fw-bold text-gray-500 border-bottom-0">
+            <tr class="text-gray-500 light:text-black border-bottom-0">
               <th
                 class="p-0 pb-3 min-w-175px px-6"
                 :class="locale === 'en' ? 'text-start' : 'text-end'"
               >
-                {{ $t("contact") }}
+                {{ $t("username") }}
               </th>
               <th
                 class="p-0 pb-3 min-w-100px"
                 :class="locale === 'en' ? 'text-start' : 'text-end'"
               >
-                {{ $t("email") }}
-              </th>
-              <th class="p-0 pb-3 min-w-100px">
                 {{ $t("phone") }}
               </th>
               <th class="p-0 pb-3 min-w-100px">
-                {{ $t("company") }}
+                {{ $t("birthday") }}
               </th>
               <th class="p-0 pb-3 min-w-100px">
-                {{ $t("status") }}
+                {{ $t("current_team") }}
+              </th>
+              <th class="p-0 pb-3 min-w-100px">
+                {{ $t("position") }}
+              </th>
+              <th class="p-0 pb-3 min-w-100px">
+                {{ $t("sport") }}
               </th>
 
               <th class="p-0 pb-3 w-50px text-end">{{ $t("view") }}</th>
@@ -51,9 +58,9 @@
                     <div class="d-flex align-items-center">
                       <div class="d-flex justify-content-start flex-column">
                         <router-link
-                          :to="`/forms/contacts/${row.id}`"
-                          class="text-gray-800 fw-bold text-hover-primary mb-1 fs-6"
-                          >{{ row.name }}</router-link
+                          :to="`/users/one/${row.id}`"
+                          class="text-gray-600 light:text-black mb-1"
+                          >{{ row.username }}</router-link
                         >
                       </div>
                     </div>
@@ -65,16 +72,16 @@
                         `badge py-3 fs-7 truncate`,
                         locale === 'en' ? '' : 'text-end',
                       ]"
-                      >{{ row.email }}</span
+                      >{{ row.phone }}</span
                     >
                   </td>
                   <td class="px-0">
                     <span
-                      class="text-gray-600 fw-bold fs-6 truncate"
+                      class="text-gray-600 light:text-black fw-bold fs-6 truncate"
                       :class="locale === 'en' ? '' : 'text-end'"
                     >
-                      {{ row.phone }}</span
-                    >
+                      {{ format(row.birthday, "dd-MM-yyyy") }}
+                    </span>
                   </td>
 
                   <td class="px-0">
@@ -83,7 +90,7 @@
                         `badge py-3 fs-7 truncate`,
                         locale === 'en' ? '' : 'text-end',
                       ]"
-                      >{{ row.company }}</span
+                      >{{ row?.current_team }}</span
                     >
                   </td>
                   <td class="p-0">
@@ -92,13 +99,23 @@
                         `badge py-3 fs-7 truncate`,
                         locale === 'en' ? '' : 'text-end',
                       ]"
-                      >{{ row.status }}</span
+                      >{{ row?.position?.name || $t("noData") }}</span
+                    >
+                  </td>
+                  <td class="p-0">
+                    <span
+                      :class="[
+                        `badge py-3 fs-7 truncate`,
+                        locale === 'en' ? '' : 'text-end',
+                      ]"
+                    >
+                      {{ row?.position?.sport?.name || $t("noData") }}</span
                     >
                   </td>
 
                   <td class="text-end">
                     <router-link
-                      :to="`/forms/contacts/${row.id}`"
+                      :to="`/users/one/${row.id}`"
                       class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary w-30px h-30px"
                     >
                       <KTIcon
@@ -126,9 +143,11 @@
 import { getAssetPath } from "@/core/helpers/assets";
 import { useI18n } from "vue-i18n";
 const { locale } = useI18n();
+import { format } from "date-fns";
 
 const props = defineProps({
-  className: { type: String, required: false },
+  widgetClasses: { type: String, required: false },
+  widgetColor: { type: String, required: false },
   usersLatest: { required: false },
 });
 </script>

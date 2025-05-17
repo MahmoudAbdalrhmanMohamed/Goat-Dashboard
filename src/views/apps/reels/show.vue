@@ -52,8 +52,8 @@
         @page-change="fetchUsers"
         :loading="load"
       >
-        <!-- Photo Column -->
-        <template v-slot:video="{ row: user }">
+        <!--   Photo Column
+       <template v-slot:video="{ row: user }">
           <hls-player
             :src="
               user?.video
@@ -61,13 +61,15 @@
                 : `https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8`
             "
           />
-        </template>
+        </template>-->
         <!-- Email Column -->
         <template v-slot:created_at="{ row: user }">
           {{ user.created_at }}
         </template>
         <template v-slot:owner="{ row: user }">
-          {{ user.type === "user" ? user.user.username : user.club.name }}
+          {{
+            user.type === "user" ? user?.model_username : user?.model_username
+          }}
         </template>
 
         <template v-slot:actions="{ row: user }">
@@ -145,12 +147,12 @@ const sortOrder = ref(""); // 'asc' or 'desc'
 
 // Table headers configuration
 const tableHeader = ref([
-  {
+  /* {
     columnName: "video",
     columnLabel: "video",
     sortEnabled: false,
     columnWidth: 135,
-  },
+  },*/
 
   {
     columnName: "created_at",

@@ -1,11 +1,15 @@
 <template>
-  <div class="card card-flush" :class="className">
+  <div
+    :class="widgetClasses"
+    class="card theme-dark-bg-body"
+    :style="`background-color: ${widgetColor}`"
+  >
     <!--begin::Header-->
     <div class="card-header pt-5">
       <!--begin::Title-->
       <h3 class="card-title align-items-start flex-column">
         <span class="card-label fw-bold text-gray-900">
-          {{ $t("contactsData") }}
+          {{ $t("reportsData") }}
         </span>
       </h3>
       <!--end::Title-->
@@ -53,7 +57,8 @@ import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 // Props
 const props = defineProps({
-  className: { type: String, required: false },
+  widgetClasses: { type: String, required: false },
+  widgetColor: { type: String, required: false },
   data: { required: false },
   height: { type: Number, required: true },
 });
