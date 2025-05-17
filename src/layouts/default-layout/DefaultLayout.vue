@@ -4,14 +4,14 @@
     <div id="kt_wrapper" class="wrapper d-flex flex-column flex-row-fluid">
       <KTHeader />
 
+      <!-- :class="{
+          'container-fluid': contentWidthFluid,
+          'container-xxl': !contentWidthFluid,
+        }" -->
       <!-- begin:: Content -->
       <div
         id="kt_content"
-        class="d-flex flex-column-fluid align-items-start"
-        :class="{
-          'container-fluid': !contentWidthFluid,
-          'container-xxl': contentWidthFluid,
-        }"
+        class="d-flex flex-column-fluid align-items-start container-fluid"
       >
         <KTAside
           v-if="asideEnabled"
