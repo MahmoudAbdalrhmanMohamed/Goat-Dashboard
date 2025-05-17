@@ -143,7 +143,7 @@ export const loaderEnabled = computed(() => {
  * @returns {boolean}
  */
 export const contentWidthFluid = computed(() => {
-  return useConfigStore().getLayoutConfig("content.width") === "fluid";
+  return "fluid";
 });
 
 /**
