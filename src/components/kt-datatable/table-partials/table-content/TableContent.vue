@@ -40,7 +40,7 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, ref, watch } from "vue";
-import TableHeadRow from "@/components/kt-datatable/table-partials/table-content/table-head/TableHeadRow.vue";
+import TableHeadRow from "@/components/kt-datatable/table-partials/table-content/table-head/TableHeadRowV2.vue";
 import TableBodyRow from "@/components/kt-datatable/table-partials/table-content/table-body/TableBodyRow.vue";
 import Loading from "@/components/kt-datatable/table-partials/Loading.vue";
 import type { Sort } from "@/components/kt-datatable/table-partials/models";
@@ -84,7 +84,7 @@ export default defineComponent({
             allSelectedItems.value.push(item[props.checkboxLabel]);
           }
         });
-      }
+      },
     );
 
     // eslint-disable-next-line
@@ -103,7 +103,7 @@ export default defineComponent({
     const itemsSelect = (value: any) => {
       selectedItems.value = [];
       //eslint-disable-next-line
-      value.forEach((item:any) => {
+      value.forEach((item: any) => {
         if (!selectedItems.value.includes(item)) selectedItems.value.push(item);
       });
     };
@@ -118,7 +118,7 @@ export default defineComponent({
         if (currentValue) {
           emit("on-items-select", currentValue);
         }
-      }
+      },
     );
 
     onMounted(() => {
