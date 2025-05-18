@@ -7,11 +7,23 @@
     <!--begin::Header-->
     <div class="card-header pt-5">
       <!--begin::Title-->
-      <h3 class="card-title align-items-start flex-column">
-        <span class="card-label fw-bold text-gray-900">
-          {{ $t("reportsData") }}
-        </span>
-      </h3>
+      <div class="flex gap-4 items-center justify-between w-full">
+        <h3 class="card-title align-items-start flex-column">
+          <span class="card-label fw-bold text-gray-900">
+            {{ $t("reportsData") }}
+          </span>
+        </h3>
+        <div>
+          <el-date-picker
+            v-model="date"
+            type="months"
+            placeholder="Pick one or more months"
+            :disabled-date="disabledAfterCurrentMonth"
+            value-format="YYYY-MM"
+          />
+        </div>
+      </div>
+
       <!--end::Title-->
     </div>
     <!--end::Header-->
@@ -55,6 +67,16 @@ import { useThemeStore } from "@/stores/theme";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
+const emit = defineEmits(["date"]);
+const date = ref();
+const disabledAfterCurrentMonth = (date) => {
+  const now = new Date();
+  return (
+    date.getFullYear() > now.getFullYear() ||
+    (date.getFullYear() === now.getFullYear() &&
+      date.getMonth() > now.getMonth())
+  );
+};
 // Props
 const props = defineProps({
   widgetClasses: { type: String, required: false },
@@ -120,6 +142,9 @@ watch(themeMode, () => {
 // Watch RTL/LTR changes to update the chart
 watch(isRTL, () => {
   refreshChart();
+});
+watch(date, (newVal) => {
+  emit("date", newVal);
 });
 
 const { locale } = useI18n();

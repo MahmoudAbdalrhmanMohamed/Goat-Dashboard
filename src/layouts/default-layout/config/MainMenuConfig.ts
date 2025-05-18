@@ -28,6 +28,10 @@ const MainMenuConfig: Array<MenuItem> = [
         heading: "add",
         route: "/apps/clubs/add",
       },
+      {
+        heading: "request-clubs",
+        route: "/apps/request-clubs/all",
+      },
     ],
   },
   {
@@ -91,7 +95,7 @@ const MainMenuConfig: Array<MenuItem> = [
       },
     ],
   },
-   {
+  {
     sectionTitle: "admins",
     route: "/admins",
     keenthemesIcon: "abstract-17",

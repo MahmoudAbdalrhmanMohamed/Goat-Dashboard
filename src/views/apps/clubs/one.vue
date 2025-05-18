@@ -12,9 +12,9 @@
             <!--begin::Avatar-->
             <div class="symbol symbol-100px symbol-circle mb-7">
               <img
-                :src="clubData.logo || '/media/clubs/default-club.png'"
+                :src="clubData.logo || '/media/avatars/blank.png'"
                 alt="Club Logo"
-                @error="clubData.logo = '/media/clubs/default-club.png'"
+                @error="clubData.logo = '/media/avatars/blank.png'"
                 class="rounded-full w-[100px] h-[100px]"
               />
             </div>
@@ -143,6 +143,22 @@
             >{{ $t("editors") }}</a
           >
         </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            data-bs-toggle="tab"
+            href="#kt_club_poistions_tab"
+            >{{ $t("sports") }}</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            data-bs-toggle="tab"
+            href="#kt_club_videos_tabV2"
+            >{{ $t("videos") }}</a
+          >
+        </li>
       </ul>
       <!--end::Tabs-->
 
@@ -171,6 +187,13 @@
         <div class="tab-pane fade" id="kt_club_editors_tab" role="tabpanel">
           <Editors :club-id="clubData.id" />
         </div>
+        <div class="tab-pane fade" id="kt_club_poistions_tab" role="tabpanel">
+          <Poistions :club-id="clubData.id" />
+        </div>
+        <div class="tab-pane fade" id="kt_club_videos_tabV2" role="tabpanel">
+          <VideosV2 :club-id="clubData.id" />
+        </div>
+
         <!--end::Coaches Tab-->
       </div>
       <!--end::Tab Content-->
@@ -185,9 +208,11 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import Videos from "@/components/cards/Videos.vue";
+import VideosV2 from "@/components/cards/VideosV2.vue";
 import Followers from "@/components/cards/Followers.vue";
 import Coaches from "@/components/cards/Coaches.vue";
 import Editors from "@/components/cards/Editors.vue";
+import Poistions from "@/components/cards/Poistions.vue";
 import KTIcon from "@/core/helpers/kt-icon/KTIcon.vue";
 
 const { t, locale } = useI18n();

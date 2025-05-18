@@ -569,6 +569,7 @@ const routes: Array<RouteRecordRaw> = [
           breadcrumbs: ["Apps", "clubs"],
         },
       },
+
       {
         path: "/apps/clubs/:id",
         name: "apps-clubs-one",
@@ -576,6 +577,16 @@ const routes: Array<RouteRecordRaw> = [
         meta: {
           pageTitle: "one",
           breadcrumbs: ["Apps", "clubs", "one"],
+        },
+      },
+
+      {
+        path: "/apps/request-clubs/all",
+        name: "apps-request-clubs-all",
+        component: () => import("@/views/apps/clubsRequests/show.vue"),
+        meta: {
+          pageTitle: "request-clubs",
+          breadcrumbs: ["Apps", "request-clubs"],
         },
       },
 

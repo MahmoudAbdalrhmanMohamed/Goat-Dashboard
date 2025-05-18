@@ -38,12 +38,21 @@
     <!--end::Row-->
 
     <WidgetMoney
+      @date="(val) => console.log(val)"
+      :data="data.reportsData"
+      widget-classes="w-full my-8 h-full"
+      widget-color="#CBC0A4"
+      :height="300"
+    />
+    <WidgetMoneyV2
+      @date="(val) => console.log(val)"
       :data="data.reportsData"
       widget-classes="w-full my-8 h-full"
       widget-color="#CBC0A4"
       :height="300"
     />
     <WidgetWorkshops
+      @date="(val) => console.log(val)"
       :data="data.reelsData"
       title="reelsData"
       widget-classes="w-full my-8 h-full"
@@ -51,6 +60,7 @@
       :height="300"
     />
     <WidgetWorkshops
+      @date="(val) => console.log(val)"
       :data="data.usersData"
       title="usersData"
       widget-classes="w-full my-8 h-full"
@@ -58,6 +68,7 @@
       :height="300"
     />
     <WidgetWorkshops
+      @date="(val) => console.log(val)"
       :data="data.clubsData"
       title="clubsData"
       widget-classes="w-full my-8 h-full"
@@ -100,6 +111,7 @@ import ListsWidget5 from "@/components/widgets/lists/Widget5.vue";
 import ListsWidget4 from "@/components/widgets/lists/Widget4.vue";
 import Widget1010 from "@/components/dashboard-default-widgets/Widget1010.vue";
 import WidgetMoney from "@/components/dashboard-default-widgets/WidgetMoney.vue";
+import WidgetMoneyV2 from "@/components/dashboard-default-widgets/WidgetMoneyV2.vue";
 import WidgetWorkshops from "@/components/dashboard-default-widgets/WidgetWorkshops.vue";
 import WidgetMoneyComics from "@/components/dashboard-default-widgets/WidgetMoneyComics.vue";
 

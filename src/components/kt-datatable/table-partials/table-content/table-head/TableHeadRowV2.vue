@@ -28,7 +28,7 @@
             cursor: column.sortEnabled ? 'pointer' : 'auto',
           }"
         >
-          {{ $t(`${column.columnName}`) }}
+          {{ $t(column.columnName) }}
           <span
             v-if="
               columnLabelAndOrder.label === column.columnLabel &&

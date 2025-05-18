@@ -64,8 +64,9 @@
         <template v-slot:model_image="{ row: video }">
           <div class="symbol symbol-50px symbol-2by3">
             <img
-              :src="video.model_image"
+              :src="video?.model_image || '/media/avatars/blank.png'"
               :alt="video.model_type"
+              @error="video.model_image = '/media/avatars/blank.png'"
               class="w-100"
             />
           </div>

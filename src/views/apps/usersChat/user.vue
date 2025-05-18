@@ -85,13 +85,42 @@
         </div>
         <!--end::Card body-->
       </div>
-      <div
-        class="tab-pane fade show active"
-        id="kt_club_followers_tab"
-        role="tabpanel"
-      >
-        <Followers />
+      <div v-if="dataToShow" class="flex-lg-row-fluid">
+        <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-5 fs-6">
+          <li class="nav-item">
+            <a
+              class="nav-link active"
+              data-bs-toggle="tab"
+              href="#kt_club_followers_tab"
+              >{{ $t("followers") }}</a
+            >
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              data-bs-toggle="tab"
+              href="#kt_club_videos_tab"
+              >{{ $t("Videos") }}</a
+            >
+          </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+          <!--begin::Followers Tab-->
+          <div
+            class="tab-pane fade show active"
+            id="kt_club_followers_tab"
+            role="tabpanel"
+          >
+            <!-- :club-id="dataToShow.id" -->
+            <Followers />
+          </div>
+          <div class="tab-pane fade" id="kt_club_videos_tab" role="tabpanel">
+            <Videos />
+          </div>
+        </div>
       </div>
+
       <!--end::Card-->
     </div>
   </div>
@@ -99,6 +128,7 @@
 
 <script setup>
 import Followers from "@/components/cards/FollowersUsers.vue";
+import Videos from "@/components/cards/VideosUsers.vue";
 
 import { useI18n } from "vue-i18n";
 // Reactive state for collapsible details
@@ -143,114 +173,63 @@ watch(locale, fetching);
 </script>
 
 <style scoped>
-/* Base button styles */
-.btn {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+/* Club logo styling */
+.symbol img {
+  object-fit: cover;
+  border: 3px solid #f5f5f5;
+}
+
+/* Details section animation */
+.collapsible {
   transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
 }
 
-/* Gradient animation */
-.btn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    45deg,
-    transparent 50%,
-    rgba(255, 255, 255, 0.2) 50%
-  );
-  background-size: 200% 200%;
-  transition: background-position 0.5s ease;
-  z-index: 1;
-  border-radius: 12px;
+.rotate-180 {
+  transform: rotate(180deg);
 }
 
-.btn:hover::before {
-  background-position: -100% -100%;
+/* Badge styling */
+.badge-light-success {
+  background-color: #e8fff3;
+  color: #50cd89;
 }
 
-/* Accept button */
-.btn-accept {
-  background: linear-gradient(135deg, #4caf50, #81c784);
-  color: white;
-  box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
-  position: relative;
-  z-index: 2;
+.badge-light-danger {
+  background-color: #fff5f8;
+  color: #f1416c;
 }
 
-.btn-accept:hover {
-  background: linear-gradient(135deg, #81c784, #4caf50);
-  box-shadow: 0 6px 12px rgba(76, 175, 80, 0.3);
-  transform: translateY(-2px);
+/* Tab styling */
+.nav-link {
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: #5e6278;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
 }
 
-.btn-accept:active {
-  transform: translateY(0);
-  box-shadow: 0 4px 6px rgba(76, 175, 80, 0.2);
+.nav-link:hover,
+.nav-link.active {
+  color: #009ef7;
+  border-bottom-color: #009ef7;
 }
 
-/* Reject button */
-.btn-reject {
-  background: linear-gradient(135deg, #f44336, #e57373);
-  color: white;
-  box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
-  position: relative;
-  z-index: 2;
+/* Loading spinner */
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #009ef7;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
-.btn-reject:hover {
-  background: linear-gradient(135deg, #e57373, #f44336);
-  box-shadow: 0 6px 12px rgba(244, 67, 54, 0.3);
-  transform: translateY(-2px);
-}
-
-.btn-reject:active {
-  transform: translateY(0);
-  box-shadow: 0 4px 6px rgba(244, 67, 54, 0.2);
-}
-
-/* Icon styles */
-.btn i {
-  font-size: 16px;
-  transition:
-    transform 0.3s ease,
-    color 0.3s ease;
-  color: white; /* Set icon color to white */
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5); /* Add a subtle glow */
-}
-
-/* Icon animation on hover */
-.btn:hover i {
-  transform: scale(1.2);
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.8); /* Increase glow on hover */
-}
-
-/* Pulse animation for icons */
-@keyframes pulse {
+@keyframes spin {
   0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
+    transform: rotate(0deg);
   }
   100% {
-    transform: scale(1);
+    transform: rotate(360deg);
   }
-}
-
-.pulse-icon {
-  animation: pulse 1.5s infinite;
 }
 </style>

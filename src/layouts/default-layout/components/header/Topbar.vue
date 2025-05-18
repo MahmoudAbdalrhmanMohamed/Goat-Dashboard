@@ -1,6 +1,16 @@
 <template>
   <!--begin::Toolbar wrapper-->
   <div class="d-flex align-items-center flex-shrink-0">
+    <div
+      class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
+      data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
+      data-kt-menu-attach="parent"
+      data-kt-menu-placement="bottom-end"
+      id="kt_menu_item_wow"
+    >
+      <KTIcon icon-name="notification-status" icon-class="fs-2" />
+    </div>
+    <KTNotificationMenu />
     <div class="d-flex align-items-center ms-3 ms-lg-4">
       <!--begin::Menu toggle-->
       <a
@@ -37,6 +47,7 @@
 import { getAssetPath } from "@/core/helpers/assets";
 import { defineComponent } from "vue";
 import KTSearch from "@/layouts/default-layout/components/search/Search.vue";
+import KTNotificationMenu from "@/layouts/default-layout/components/menus/NotificationsMenu.vue";
 import KTThemeModeSwitcher from "@/layouts/default-layout/components/theme-mode/ThemeModeSwitcher.vue";
 
 export default defineComponent({
@@ -44,6 +55,7 @@ export default defineComponent({
   components: {
     KTSearch,
     KTThemeModeSwitcher,
+    KTNotificationMenu,
   },
   setup() {
     return {
