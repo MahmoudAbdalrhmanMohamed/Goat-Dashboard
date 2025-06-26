@@ -2,6 +2,18 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    passwordConfirm: "Confirm Password",
+    passwordNotMatch: "Passwords do not match",
+    selectAtLeastOneSport: "Please select at least one sport",
+    nameRequired: "Name is required",
+    descriptionRequired: "Description is required",
+    emailRequired: "Email is required",
+    passwordRequired: "Password is required",
+    passwordMinLength: "Password must be at least 6 characters",
+    passwordConfirmRequired: "Password confirmation is required",
+    imageRequired: "Image is required",
+    pdfRequired: "PDF file is required",
+    statusRequired: "Status is required",
     notVerified: "Not Verified",
     verified: "Verified",
     deleteMultipleSportsConfirm:
@@ -409,7 +421,6 @@ const messages = {
     "Update Writer": "Update Writer",
     UpdateArtist: "Update Artist",
     "Update Artist": "Update Artist",
-    nameRequired: "Name Is Required",
     Writers: "Writers",
     writers: "writers",
     searchWriters: "Search Writers",
@@ -746,6 +757,17 @@ const messages = {
   },
 
   ar: {
+    passwordConfirm: "تأكيد كلمة المرور",
+    passwordNotMatch: "كلمتا المرور غير متطابقتين",
+    selectAtLeastOneSport: "يرجى اختيار رياضة واحدة على الأقل",
+    descriptionRequired: "الوصف مطلوب",
+    emailRequired: "البريد الإلكتروني مطلوب",
+    passwordRequired: "كلمة المرور مطلوبة",
+    passwordMinLength: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+    passwordConfirmRequired: "تأكيد كلمة المرور مطلوب",
+    imageRequired: "الصورة مطلوبة",
+    pdfRequired: "ملف PDF مطلوب",
+    statusRequired: "الحالة مطلوبة",
     notVerified: "غير موثق",
     verified: "موثق",
     deleteMultipleSportsConfirm: "هل أنت متأكد أنك تريد حذف الرياضات المحددة؟",

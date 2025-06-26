@@ -46,6 +46,33 @@
             />
           </el-form-item>
         </div>
+        <div class="w-full mb-5">
+          <label class="form-label fs-6 fw-bold text-gray-900">{{
+            $t(`password`)
+          }}</label>
+          <el-form-item :prop="`password`">
+            <el-input
+              class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
+              v-model="formData.password"
+              type="password"
+              autocomplete="off"
+            />
+          </el-form-item>
+        </div>
+
+        <div class="w-full mb-5">
+          <label class="form-label fs-6 fw-bold text-gray-900">{{
+            $t(`passwordConfirm`)
+          }}</label>
+          <el-form-item :prop="`passwordConfirm`">
+            <el-input
+              class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
+              v-model="formData.passwordConfirm"
+              type="password"
+              autocomplete="off"
+            />
+          </el-form-item>
+        </div>
 
         <!-- Status (Single Select) -->
         <div class="fv-row mb-10">
@@ -54,7 +81,7 @@
           }}</label>
           <el-form-item prop="status">
             <el-select
-              v-model="formData.verified_is"
+              v-model="formData.status"
               placeholder="Select Status"
               size="large"
               class="form-control-solid"
@@ -66,6 +93,32 @@
                 :key="status.value"
                 :label="status.label"
                 :value="status.value"
+              />
+            </el-select>
+          </el-form-item>
+        </div>
+
+        <div class="fv-row mb-10">
+          <label class="form-label fs-6 fw-bold text-gray-900">{{
+            $t("sports")
+          }}</label>
+          <el-form-item prop="sport_id">
+            <el-select
+              v-model="formData.sport_id"
+              :placeholder="$t('select')"
+              size="large"
+              class="w-full"
+              filterable
+              remote
+              multiple
+              :remote-method="fetchSportsOptions"
+              :loading="loadingSports"
+            >
+              <el-option
+                v-for="sport in sportsOptions"
+                :key="sport.id"
+                :label="sport.name"
+                :value="sport.id"
               />
             </el-select>
           </el-form-item>
@@ -133,12 +186,14 @@ import { ref } from "vue";
 import Swal from "sweetalert2";
 import { useFetch } from "@vueuse/core";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 
 const statusOptions = [
   { label: "false", value: "false" },
   { label: "true", value: "true" },
 ];
 
+const { locale, t } = useI18n();
 const formRef = ref(null);
 const dialogImageUrl = ref(null);
 const dialogVisible = ref(null);
@@ -150,27 +205,54 @@ const formData = ref({
   name: "",
   description: "",
   email: "",
-  verified_is: "",
+  password: "",
+  passwordConfirm: "",
+  status: "",
+  sport_id: [],
   image_file: [],
   pdf_file: [],
 });
 
-const rules = ref({
-  name: [{ required: true, message: "name is required", trigger: "change" }],
+const validatePasswordConfirm = (rule, value, callback) => {
+  if (value !== formData.value.password) {
+    callback(new Error(t("passwordNotMatch")));
+  } else {
+    callback();
+  }
+};
 
+const validateSports = (rule, value, callback) => {
+  if (value.length === 0) {
+    callback(new Error(t("selectAtLeastOneSport")));
+  } else {
+    callback();
+  }
+};
+
+const rules = ref({
+  name: [{ required: true, message: t("nameRequired"), trigger: "change" }],
   description: [
-    { required: true, message: "description is required", trigger: "change" },
+    { required: true, message: t("descriptionRequired"), trigger: "change" },
   ],
-  email: [{ required: true, message: "email is required", trigger: "change" }],
+  email: [{ required: true, message: t("emailRequired"), trigger: "change" }],
+  password: [
+    { required: true, message: t("passwordRequired"), trigger: "change" },
+    { min: 6, message: t("passwordMinLength"), trigger: "change" },
+  ],
+  passwordConfirm: [
+    {
+      required: true,
+      message: t("passwordConfirmRequired"),
+      trigger: "change",
+    },
+    { validator: validatePasswordConfirm, trigger: "change" },
+  ],
   image_file: [
-    { required: true, message: "image_file is required", trigger: "change" },
+    { required: true, message: t("imageRequired"), trigger: "change" },
   ],
-  pdf_file: [
-    { required: true, message: "pdf_file is required", trigger: "change" },
-  ],
-  verified_is: [
-    { required: true, message: "verified is required", trigger: "change" },
-  ],
+  pdf_file: [{ required: true, message: t("pdfRequired"), trigger: "change" }],
+  status: [{ required: true, message: t("statusRequired"), trigger: "change" }],
+  sport_id: [{ validator: validateSports, trigger: "change" }],
 });
 
 const resetForm = () => {
@@ -178,8 +260,11 @@ const resetForm = () => {
   formData.value = {
     name: "",
     description: "",
-    verified_is: "",
+    status: "",
     email: "",
+    password: "",
+    sport_id: [],
+    passwordConfirm: "",
     image_file: [],
     pdf_file: [],
   };
@@ -196,7 +281,10 @@ const onSubmit = () => {
       payload.append("name", formData.value.name);
       payload.append("description", formData.value.description);
       payload.append("email", formData.value.email);
-      payload.append("verified_is", formData.value.verified_is);
+      payload.append("password", formData.value.password);
+      payload.append("password_confirmation", formData.value.passwordConfirm);
+      payload.append("verified_is", formData.value.status);
+      formData.value.sport_id.forEach((i) => payload.append("sports[]", i));
       payload.append("image_file", formData.value.image_file[0].raw);
       payload.append("pdf_file", formData.value.pdf_file[0].raw);
 
@@ -223,9 +311,12 @@ const onSubmit = () => {
         resetForm();
         router.push({ name: "apps-clubs-all" });
       } else {
-        data.erros.forEach((da) => {
-          throw new Error(da || "Failed to add clubs.");
-        });
+        for (const [field, messages] of Object.entries(data?.errors)) {
+          messages.forEach((message) => {
+            console.log(`${field}: ${message}`);
+            throw new Error(`${field}: ${message}` || "Failed to add clubs.");
+          });
+        }
       }
     } catch (error) {
       loading.value = false;
@@ -250,5 +341,38 @@ const handleRemove = (file) => {
 const handlePreview = (uploadFile) => {
   dialogImageUrl.value = uploadFile.url;
   dialogVisible.value = true;
+};
+
+const sportsOptions = ref([]);
+const loadingSports = ref(false);
+
+// Fetch sports options for the select dropdown
+const fetchSportsOptions = async (search = "") => {
+  try {
+    loadingSports.value = true;
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/sports?search=${search}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || t("fetchSportsOptionsFailed"));
+    }
+
+    const data = await response.json();
+    sportsOptions.value = data.data.data;
+  } catch (error) {
+    console.error("Error fetching sports options:", error);
+    sportsOptions.value = [];
+  } finally {
+    loadingSports.value = false;
+  }
 };
 </script>

@@ -77,4 +77,11 @@ export default defineComponent({
     padding-right: 0px !important;
   }
 }
+
+.el-upload-list__item + .el-upload--picture-card {
+  display: none !important;
+}
+.el-upload-list__item + .el-upload--demo {
+  display: none !important;
+}
 </style>
