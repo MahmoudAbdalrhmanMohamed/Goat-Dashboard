@@ -2,6 +2,8 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    notVerified: "Not Verified",
+    verified: "Verified",
     deleteMultipleSportsConfirm:
       "Do you really want to delete the selected sports?",
     sportDeletedSuccess: "Sport deleted successfully",
@@ -588,7 +590,6 @@ const messages = {
     "Order id": "Order id",
     date: "Date",
     brand: "Brand",
-    notVerified: "Not Verified",
     user: "User",
     updateSocials: "Update Socials",
     noData: "noData",
@@ -652,12 +653,10 @@ const messages = {
     brandName: "Brand Name",
     delete: "Delete",
     edit: "Edit",
-
     deleteSelected: "Delete Selected",
     selected: "Selected",
     addBrand: "Add Brand",
     export: "Export",
-    verified: "verified",
     carYear: "Car Year",
     carModel: "Car Model",
     pleaseWait: "Please Wait ...",
@@ -747,6 +746,8 @@ const messages = {
   },
 
   ar: {
+    notVerified: "غير موثق",
+    verified: "موثق",
     deleteMultipleSportsConfirm: "هل أنت متأكد أنك تريد حذف الرياضات المحددة؟",
     sportDeletedSuccess: "تم حذف الرياضة بنجاح",
     deleteSportConfirm: "هل أنت متأكد أنك تريد حذف هذه الرياضة؟",
@@ -1316,7 +1317,6 @@ const messages = {
     "Order id": "معرف الطلب",
     date: "التاريخ",
     brand: "العلامة التجارية",
-    notVerified: "غير موثق",
     user: "المستخدم",
     updateSocials: "تحديث وسائل التواصل",
     noData: "لا توجد بيانات",
@@ -1384,7 +1384,6 @@ const messages = {
     selected: "محدد",
     addBrand: "إضافة علامة تجارية",
     export: "تصدير",
-    verified: "موثق",
     carYear: "سنة السيارة",
     carModel: "موديل السيارة",
     pleaseWait: "الرجاء الانتظار ...",

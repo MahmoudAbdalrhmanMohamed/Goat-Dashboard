@@ -66,19 +66,31 @@
             <div class="py-5 fs-6">
               <!--begin::Info Items-->
               <div class="d-flex flex-column gap-5">
-                <div>
+                <!-- <div>
                   <div class="fw-bold">{{ $t("established") }}</div>
                   <div class="text-gray-600">
                     {{ formatDate(clubData.established_date) }}
                   </div>
-                </div>
-
+                </div> -->
                 <div>
-                  <div class="fw-bold">{{ $t("membersCount") }}</div>
+                  <div class="fw-bold">{{ $t("email") }}</div>
                   <div class="text-gray-600">
-                    {{ clubData.members_count }}
+                    {{ clubData.email }}
                   </div>
                 </div>
+                <div>
+                  <div class="fw-bold">{{ $t("verified_is") }}</div>
+                  <div class="text-gray-600">
+                    {{ clubData.verified_is ? $t('verified') : $t('notVerified') }}
+                  </div>
+                </div>
+
+                <!-- <div>
+                  <div class="fw-bold">{{ $t("membersCount") }}</div>
+                  <div class="text-gray-600">
+                    {{ clubData.members_count || 0 }}
+                  </div>
+                </div> -->
 
                 <div>
                   <div class="fw-bold">{{ $t("facilities") }}</div>
