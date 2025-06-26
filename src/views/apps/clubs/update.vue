@@ -71,7 +71,7 @@
           </el-form-item>
         </div>
 
-        <div class="fv-row mb-10">
+        <!-- <div class="fv-row mb-10">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("sports")
           }}</label>
@@ -96,7 +96,7 @@
               />
             </el-select>
           </el-form-item>
-        </div>
+        </div> -->
 
         <div class="fv-row mb-10">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
@@ -181,7 +181,7 @@ const formData = ref({
   description: "",
   email: "",
   verified_is: "",
-  sport_id: [],
+  // sport_id: [],
   image_file: [],
   pdf_file: [],
 });
@@ -205,7 +205,7 @@ const rules = ref({
   verified_is: [
     { required: true, message: t("statusRequired"), trigger: "change" },
   ],
-  sport_id: [{ validator: validateSports, trigger: "change" }],
+  // sport_id: [{ validator: validateSports, trigger: "change" }],
 });
 
 // Form actions
@@ -216,7 +216,7 @@ const resetForm = () => {
     description: "",
     email: "",
     verified_is: "",
-    sport_id: [],
+    // sport_id: [],
     image_file: [],
     pdf_file: [],
   };
@@ -235,9 +235,9 @@ const onSubmit = () => {
       payload.append("email", formData.value.email);
       payload.append("verified_is", formData.value.verified_is);
 
-      formData.value.sport_id.forEach((id) => {
-        payload.append("sports[]", id);
-      });
+      // formData.value.sport_id.forEach((id) => {
+      //   payload.append("sports[]", id);
+      // });
 
       if (formData.value.image_file[0]?.raw) {
         payload.append("image_file", formData.value.image_file[0].raw);
@@ -366,7 +366,7 @@ const fetchClubData = async () => {
       pdf_file: club.file ? [{ url: club.file, name: "file" }] : [],
     };
 
-    await fetchSportsOptions();
+    // await fetchSportsOptions();
   } catch (e) {
     Swal.fire("Error", e.message, "error");
   } finally {
