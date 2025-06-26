@@ -2,6 +2,12 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    deleteMultipleSportsConfirm:
+      "Do you really want to delete the selected sports?",
+    sportDeletedSuccess: "Sport deleted successfully",
+    deleteSportConfirm: "Do you really want to delete this sport?",
+    areYouSure: "Are you sure?",
+    sportsDeletedSuccess: "Sports deleted successfully",
     addNewSport: "Add New Sport",
     select: "Select",
     time: "Time",
@@ -741,6 +747,12 @@ const messages = {
   },
 
   ar: {
+    deleteMultipleSportsConfirm: "هل أنت متأكد أنك تريد حذف الرياضات المحددة؟",
+    sportDeletedSuccess: "تم حذف الرياضة بنجاح",
+    deleteSportConfirm: "هل أنت متأكد أنك تريد حذف هذه الرياضة؟",
+    areYouSure: "هل أنت متأكد؟",
+    yesDelete: "نعم، احذفها",
+    sportsDeletedSuccess: "تم حذف الرياضات بنجاح",
     addNewSport: "إضافة رياضة جديدة",
     select: "اختر",
     time: "الوقت",
@@ -1186,7 +1198,6 @@ const messages = {
       "هل تريد حقًا حذف هذا العنصر؟ لا يمكن التراجع عن هذا الإجراء.",
     confirmDeleteSelectedMessage:
       "هل تريد حقًا حذف هذه العناصر {count}؟ لا يمكن التراجع عن هذا الإجراء.",
-    yesDelete: "نعم، احذف",
     cancel: "إلغاء",
     deleteSuccessMessage: "تم حذف العنصر بنجاح.",
     deleteSelectedSuccessMessage: "تم حذف العناصر المحددة بنجاح.",
