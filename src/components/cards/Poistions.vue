@@ -22,27 +22,27 @@
           class="d-flex justify-content-end"
           data-kt-customer-table-toolbar="base"
         >
-          <!-- <button
+          <button
             type="button"
             class="btn btn-primary"
-            @click="openAddEditorModal"
+            @click="openAddSportModal"
           >
             <KTIcon icon-name="plus" icon-class="fs-2" />
-            {{ $t("addEditor") }}
-          </button> -->
+            {{ $t("addSport") }}
+          </button>
         </div>
         <div
           v-else
           class="d-flex justify-content-end align-items-center"
           data-kt-customer-table-toolbar="selected"
         >
-          <!-- <div class="fw-bold me-5">
+          <div class="fw-bold me-5">
             <span class="me-2">{{ selectedIds.length }}</span>
             {{ $t("selected") }}
           </div>
           <button type="button" class="btn btn-danger" @click="multiDelete">
             {{ $t("deleteSelected") }}
-          </button> -->
+          </button>
         </div>
       </div>
     </div>
@@ -55,40 +55,35 @@
         :data="tableData"
         :header="tableHeader"
         :checkbox-enabled="true"
-        ref="editorsTable"
+        ref="sportsTable"
         :totalPages="Number(dataVal)"
-        @page-change="fetchEditors"
+        @page-change="fetchSports"
         :loading="load"
       >
-        <template v-slot:avatar="{ row: editor }">
-          <div class="symbol symbol-50px symbol-circle">
-            <img
-              :src="editor?.image || '/media/avatars/blank.png'"
-              @error="editor.image = '/media/avatars/blank.png'"
-              :alt="editor?.username"
-            />
-          </div>
-        </template>
-
         <!-- Name Column -->
-        <template v-slot:name="{ row: editor }">
-          <span class="text-dark fw-bold d-block fs-6">{{
-            editor?.name || $t("noData")
+        <template v-slot:name="{ row: sport }">
+          <span class="fw-bold d-block fs-6">{{
+            sport?.sport?.name || $t("noData")
           }}</span>
         </template>
-        <template v-slot:sport="{ row: editor }">
-          <span class="text-dark fw-bold d-block fs-6">{{
-            editor?.sport?.name || $t("noData")
+        <template v-slot:time="{ row: sport }">
+          <span class="fw-bold d-block fs-6">{{
+            sport?.time || $t("noData")
           }}</span>
         </template>
-        <template v-slot:money="{ row: editor }">
-          <span class="text-dark fw-bold d-block fs-6">{{
-            editor?.money || $t("noData")
+        <template v-slot:cost="{ row: sport }">
+          <span class="fw-bold d-block fs-6">{{
+            sport?.cost || $t("noData")
           }}</span>
+        </template>
+        <template v-slot:status="{ row: sport }">
+          <span class="badge" :class="statusClass(sport?.status)">
+            {{ sport?.status || $t("noData") }}
+          </span>
         </template>
 
         <!-- Actions Column -->
-        <template v-slot:actions="{ row: editor }">
+        <template v-slot:actions="{ row: sport }">
           <a
             href="#"
             class="btn btn-sm btn-light btn-active-light-primary"
@@ -105,87 +100,61 @@
             <div class="menu-item px-3">
               <a
                 href="#"
-                @click.prevent="viewEditor(editor)"
+                @click.prevent="viewSport(sport)"
                 class="menu-link px-3 w-full"
               >
                 {{ $t("view") }}
               </a>
             </div>
-            <!-- <div class="menu-item px-3">
-              <a
-                href="#"
-                @click.prevent="editEditor(editor)"
-                class="menu-link px-3 w-full"
-              >
-                {{ $t("edit") }}
-              </a>
-            </div>
             <div class="menu-item px-3">
               <a
-                @click.prevent="deleteEditor(editor.id)"
+                @click.prevent="deleteSport(sport.id)"
                 class="menu-link px-3 w-full"
               >
                 {{ $t("delete") }}
               </a>
-            </div> -->
+            </div>
           </div>
         </template>
       </Datatable>
     </div>
 
-    <!-- Editor Details Modal -->
+    <!-- Sport Details Modal -->
     <div
+      v-if="currentSport"
       class="modal fade"
-      id="editorDetailsModal"
+      id="sportDetailsModal"
       tabindex="-1"
       aria-hidden="true"
     >
       <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="fw-bold">
-              {{ currentEditor?.username || $t("noData") }}
-            </h2>
-            <div
-              class="btn btn-sm btn-icon btn-active-color-primary"
-              data-bs-dismiss="modal"
-            >
-              <KTIcon icon-name="cross" icon-class="fs-1" />
-            </div>
-          </div>
           <div class="modal-body">
             <div class="d-flex align-items-center mb-7">
-              <div class="symbol symbol-100px me-5">
-                <img
-                  :src="currentEditor?.image || '/media/avatars/blank.png'"
-                  :alt="currentEditor.username"
-                  class="w-100"
-                />
-              </div>
+              <div class="symbol symbol-100px me-5"></div>
               <div>
                 <h3 class="fw-bold">
-                  {{ currentEditor?.username || $t("noData") }}
+                  {{ currentSport?.sport?.name || $t("noData") }}
                 </h3>
                 <div class="text-muted">
-                  {{ currentEditor?.phone || $t("noData") }}
+                  {{ currentSport?.time || $t("noData") }}
                 </div>
                 <div class="text-muted">
-                  {{ currentEditor?.current_team || $t("noData") }}
+                  {{ currentSport?.cost || $t("noData") }}
                 </div>
               </div>
             </div>
             <div class="separator separator-dashed my-5"></div>
             <div class="row mb-5">
               <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("position") }}:</div>
+                <div class="fw-bold mb-2">{{ $t("status") }}:</div>
                 <div class="text-muted">
-                  {{ currentEditor?.position?.name || $t("noData") }}
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="fw-bold mb-2">{{ $t("sport") }}:</div>
-                <div class="text-muted">
-                  {{ currentEditor?.position?.sport?.name || $t("noData") }}
+                  <span
+                    class="badge"
+                    :class="statusClass(currentSport?.status)"
+                  >
+                    {{ currentSport?.status || $t("noData") }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -194,17 +163,12 @@
       </div>
     </div>
 
-    <!-- Add Editor Modal -->
-    <div
-      class="modal fade"
-      id="addEditorModal"
-      tabindex="-1"
-      aria-hidden="true"
-    >
+    <!-- Add Sport Modal -->
+    <div class="modal fade" id="addSportModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
           <div class="modal-header">
-            <h2 class="fw-bold">{{ $t("addNewEditor") }}</h2>
+            <h2 class="fw-bold">{{ $t("addNewSport") }}</h2>
             <div
               class="btn btn-sm btn-icon btn-active-color-primary"
               data-bs-dismiss="modal"
@@ -213,100 +177,28 @@
             </div>
           </div>
           <div class="modal-body">
-            <form @submit.prevent="saveEditor">
+            <form @submit.prevent="saveSport">
               <div class="row mb-5">
-                <div class="col-md-6">
-                  <label class="form-label">{{ $t("name") }}</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="newEditor.name"
-                    required
-                  />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">{{ $t("email") }}</label>
-                  <input
-                    type="email"
-                    class="form-control"
-                    v-model="newEditor.email"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div class="row mb-5">
-                <div class="col-md-6">
-                  <label class="form-label">{{ $t("phone") }}</label>
-                  <input
-                    type="tel"
-                    class="form-control"
-                    v-model="newEditor.phone"
-                  />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">{{ $t("specialization") }}</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="newEditor.specialization"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div class="row mb-5">
-                <div class="col-md-6">
-                  <label class="form-label"
-                    >{{ $t("experience") }} ({{ $t("years") }})</label
+                <div>
+                  <label class="form-label">{{ $t("sport") }}</label>
+                  <el-select
+                    v-model="newSport.sport_id"
+                    :placeholder="$t('select')"
+                    size="large"
+                    class="w-full"
+                    filterable
+                    remote
+                    :remote-method="fetchSportsOptions"
+                    :loading="loadingSports"
                   >
-                  <input
-                    type="number"
-                    class="form-control"
-                    v-model="newEditor.experience"
-                    min="0"
-                    required
-                  />
+                    <el-option
+                      v-for="sport in sportsOptions"
+                      :key="sport.id"
+                      :label="sport.name"
+                      :value="sport.id"
+                    />
+                  </el-select>
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label">{{ $t("status") }}</label>
-                  <select
-                    class="form-select"
-                    v-model="newEditor.status"
-                    required
-                  >
-                    <option value="active">{{ $t("active") }}</option>
-                    <option value="inactive">{{ $t("inactive") }}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="mb-5">
-                <label class="form-label">{{ $t("certifications") }}</label>
-                <textarea
-                  class="form-control"
-                  v-model="newEditor.certifications"
-                  rows="2"
-                ></textarea>
-              </div>
-
-              <div class="mb-5">
-                <label class="form-label">{{ $t("bio") }}</label>
-                <textarea
-                  class="form-control"
-                  v-model="newEditor.bio"
-                  rows="3"
-                ></textarea>
-              </div>
-
-              <div class="mb-5">
-                <label class="form-label">{{ $t("avatar") }}</label>
-                <input
-                  type="file"
-                  class="form-control"
-                  accept="image/*"
-                  @change="handleAvatarUpload"
-                />
               </div>
 
               <div class="d-flex justify-content-end">
@@ -338,7 +230,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
@@ -348,76 +240,81 @@ import { Modal } from "bootstrap";
 
 const load = ref(false);
 const saving = ref(false);
+const loadingSports = ref(false);
 const route = useRoute();
 const { t, locale } = useI18n();
 
 const dataVal = ref();
-const initaialdataVal = ref();
+const initialDataVal = ref();
 const search = ref("");
 const tableData = ref([]);
 const selectedIds = ref([]);
 const filteredData = ref([]);
-const currentEditor = ref({});
-const newEditor = ref({
-  username: "",
-  email: "",
-  phone: "",
-  specialization: "",
-  experience: 0,
-  certifications: "",
-  bio: "",
-  status: "active",
-  avatar: null,
+const currentSport = ref({});
+const sportsOptions = ref([]);
+const newSport = ref({
+  sport_id: "",
 });
 
-let editorDetailsModal = null;
-let addEditorModal = null;
+let sportDetailsModal = null;
+let addSportModal = null;
 
 // Table headers
 const tableHeader = ref([
   {
-    columnName: "image",
-    columnLabel: "image",
+    columnName: "name",
+    columnLabel: "name",
     sortEnabled: false,
     columnWidth: 75,
   },
   {
-    columnName: "name",
-    columnLabel: "name",
+    columnName: "time",
+    columnLabel: "time",
     sortEnabled: true,
     columnWidth: 250,
   },
   {
-    columnName: "sport",
-    columnLabel: "sport",
+    columnName: "cost",
+    columnLabel: "cost",
     sortEnabled: true,
     columnWidth: 150,
   },
   {
-    columnName: "Actions",
+    columnName: "status",
+    columnLabel: "status",
+    sortEnabled: true,
+    columnWidth: 150,
+  },
+  {
+    columnName: "actions",
     columnLabel: "actions",
     sortEnabled: false,
     columnWidth: 125,
   },
 ]);
 
+// Status badge class
+const statusClass = (status) => {
+  return {
+    "badge-light-success": status === "active",
+    "badge-light-danger": status === "inactive",
+    "badge-light-primary": !status,
+  };
+};
+
 // Initialize modals
 onMounted(() => {
-  editorDetailsModal = new Modal(document.getElementById("editorDetailsModal"));
-  addEditorModal = new Modal(document.getElementById("addEditorModal"));
+  sportDetailsModal = new Modal(document.getElementById("sportDetailsModal"));
+  addSportModal = new Modal(document.getElementById("addSportModal"));
+  fetchSports();
 });
-
-// Format date
-const formatDate = (dateString) => {
-  return new Date(dateString).toLocaleDateString(locale.value);
-};
 
 const debouncedSearch = debounce(async () => {
   if (search.value.length > 2) {
     load.value = true;
     const lowerSearch = search.value.toLowerCase();
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions&search=${lowerSearch}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/sports?search=${lowerSearch}`,
       {
         method: "GET",
         headers: {
@@ -427,14 +324,14 @@ const debouncedSearch = debounce(async () => {
       },
     );
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.sports];
     dataVal.value = data.data.meta.total;
     load.value = false;
   } else {
     tableData.value = [...filteredData.value];
-    dataVal.value = initaialdataVal.value;
+    dataVal.value = initialDataVal.value;
   }
-}, 100);
+}, 500);
 
 // Handle item selection
 const onItemSelect = (selectedItems) => {
@@ -454,24 +351,17 @@ const sort = ({ label, order }) => {
   });
 };
 
-// View editor details
-const viewEditor = (editor) => {
-  currentEditor.value = editor;
-  editorDetailsModal.show();
+// View sport details
+const viewSport = (sport) => {
+  currentSport.value = sport;
+  sportDetailsModal.show();
 };
 
-// Edit editor
-const editEditor = (editor) => {
-  currentEditor.value = { ...editor };
-  newEditor.value = { ...editor };
-  addEditorModal.show();
-};
-
-// Delete editor
-const deleteEditor = async (id) => {
+// Delete sport from club
+const deleteSport = async (id) => {
   const confirmResult = await Swal.fire({
     title: t("areYouSure"),
-    text: t("deleteEditorConfirm"),
+    text: t("deleteSportConfirm"),
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: t("yesDelete"),
@@ -485,7 +375,7 @@ const deleteEditor = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/sports/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -497,16 +387,16 @@ const deleteEditor = async (id) => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || t("deleteEditorFailed"));
+        throw new Error(errorData.message || t("deleteSportFailed"));
       }
 
-      // Remove the deleted editor from the table
+      // Remove the deleted sport from the table
       filteredData.value = filteredData.value.filter((item) => item.id !== id);
       tableData.value = tableData.value.filter((item) => item.id !== id);
 
       Swal.fire({
         title: t("deleted"),
-        text: t("editorDeletedSuccess"),
+        text: t("sportDeletedSuccess"),
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
@@ -523,15 +413,12 @@ const deleteEditor = async (id) => {
   }
 };
 
-// Multi delete editors
 const multiDelete = async () => {
   if (!selectedIds.value.length) return;
 
   const confirmResult = await Swal.fire({
     title: t("areYouSure"),
-    text: t("deleteMultipleEditorsConfirm", {
-      count: selectedIds.value.length,
-    }),
+    text: t("deleteMultipleSportsConfirm", { count: selectedIds.value.length }),
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: t("yesDelete"),
@@ -544,138 +431,103 @@ const multiDelete = async () => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions/bulk-delete`,
-        {
-          method: "POST",
-          headers: {
-            "X-localization": locale.value,
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      // Delete all selected sports in parallel
+      const deletePromises = selectedIds.value.map((id) =>
+        fetch(
+          `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/sports/${id}`,
+          {
+            method: "DELETE",
+            headers: {
+              "X-localization": locale.value,
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            },
           },
-          body: JSON.stringify({ editor_ids: selectedIds.value }),
-        },
+        ),
       );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || t("deleteEditorsFailed"));
+      const responses = await Promise.all(deletePromises);
+
+      // Check if any deletion failed
+      const failedDeletions = responses.filter((response) => !response.ok);
+      if (failedDeletions.length > 0) {
+        const errorData = await failedDeletions[0].json();
+        throw new Error(errorData.message || t("deleteSomeSportsFailed"));
       }
 
-      // Remove the deleted editors from the table
-      filteredData.value = filteredData.value.filter(
-        (item) => !selectedIds.value.includes(item.id),
-      );
-      tableData.value = tableData.value.filter(
-        (item) => !selectedIds.value.includes(item.id),
-      );
+      // Refresh the table after deletion
+      await fetchSports();
 
       // Clear the selected IDs
       selectedIds.value = [];
 
       Swal.fire({
         title: t("deleted"),
-        text: t("editorsDeletedSuccess"),
+        text: t("sportsDeletedSuccess"),
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
     } catch (error) {
+      console.error("Error deleting selected sports:", error);
       Swal.fire({
         title: t("error"),
         text: error.message || t("somethingWentWrong"),
         icon: "error",
         confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
+        customClass: { confirmButton: "btn btn-danger" },
       });
     }
   }
 };
 
-// Open add editor modal
-const openAddEditorModal = () => {
-  newEditor.value = {
-    name: "",
-    email: "",
-    phone: "",
-    specialization: "",
-    experience: 0,
-    certifications: "",
-    bio: "",
-    status: "active",
-    avatar: null,
+// Open add sport modal
+const openAddSportModal = async () => {
+  newSport.value = {
+    sport_id: "",
   };
-  addEditorModal.show();
+
+  // Fetch sports options when opening the modal
+  addSportModal.show();
+  await fetchSportsOptions();
 };
 
-// Handle avatar upload
-const handleAvatarUpload = (event) => {
-  newEditor.value.avatar = event.target.files[0];
-};
-
-// Save new or edited editor
-const saveEditor = async () => {
+// Save new sport to club
+const saveSport = async () => {
   saving.value = true;
 
   try {
-    const formData = new FormData();
-    formData.append("name", newEditor.value.name);
-    formData.append("email", newEditor.value.email);
-    formData.append("phone", newEditor.value.phone || "");
-    formData.append("specialization", newEditor.value.specialization);
-    formData.append("experience", newEditor.value.experience);
-    formData.append("certifications", newEditor.value.certifications || "");
-    formData.append("bio", newEditor.value.bio || "");
-    formData.append("status", newEditor.value.status);
+    const formData = {
+      sport_id: newSport.value.sport_id,
+    };
 
-    if (newEditor.value.avatar) {
-      formData.append("avatar", newEditor.value.avatar);
-    }
-
-    const method = currentEditor.value.id ? "PUT" : "POST";
-    const url = currentEditor.value.id
-      ? `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions/${currentEditor.value.id}`
-      : `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions`;
-
-    const response = await fetch(url, {
-      method,
-      headers: {
-        "X-localization": locale.value,
-        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/sports`,
+      {
+        method: "POST",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
       },
-      body: formData,
-    });
+    );
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || t("saveEditorFailed"));
+      throw new Error(errorData.message || t("saveSportFailed"));
     }
 
     const data = await response.json();
-    const savedEditor = data.data;
 
-    if (currentEditor.value.id) {
-      // Update existing editor in the table
-      const index = tableData.value.findIndex(
-        (c) => c.id === currentEditor.value.id,
-      );
-      if (index !== -1) {
-        tableData.value[index] = savedEditor;
-        filteredData.value = [...tableData.value];
-      }
-    } else {
-      // Add new editor to the table
-      tableData.value.unshift(savedEditor);
-      filteredData.value = [...tableData.value];
-    }
+    // Add new sport to the table
+    fetchSports();
 
-    addEditorModal.hide();
+    addSportModal.hide();
 
     Swal.fire({
       title: t("success"),
-      text: currentEditor.value.id
-        ? t("editorUpdatedSuccess")
-        : t("editorAddedSuccess"),
+      text: t("sportAddedSuccess"),
       icon: "success",
       confirmButtonText: "OK",
       customClass: { confirmButton: "btn btn-primary" },
@@ -693,13 +545,13 @@ const saveEditor = async () => {
   }
 };
 
-// Fetch club editors
-const fetchEditors = async (page = 1) => {
+// Fetch sports for the club
+const fetchSports = async (page = 1) => {
   try {
     load.value = true;
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/positions?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}/sports?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -711,13 +563,13 @@ const fetchEditors = async (page = 1) => {
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || t("fetchEditorsFailed"));
+      throw new Error(errorData.message || t("fetchSportsFailed"));
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.sports];
     dataVal.value = data.data.meta.total;
-    initaialdataVal.value = dataVal.value;
+    initialDataVal.value = dataVal.value;
     filteredData.value = [...tableData.value];
 
     load.value = false;
@@ -733,8 +585,35 @@ const fetchEditors = async (page = 1) => {
   }
 };
 
-// Fetch initial data
-fetchEditors();
+// Fetch sports options for the select dropdown
+const fetchSportsOptions = async (search = "") => {
+  try {
+    loadingSports.value = true;
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_API_URL_NEW}/sports?search=${search}`,
+      {
+        method: "GET",
+        headers: {
+          "X-localization": locale.value,
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || t("fetchSportsOptionsFailed"));
+    }
+
+    const data = await response.json();
+    sportsOptions.value = data.data.data;
+  } catch (error) {
+    console.error("Error fetching sports options:", error);
+    sportsOptions.value = [];
+  } finally {
+    loadingSports.value = false;
+  }
+};
 </script>
 
 <style scoped>

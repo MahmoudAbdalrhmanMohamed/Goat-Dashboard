@@ -2,6 +2,12 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    addNewSport: "Add New Sport",
+    select: "Select",
+    time: "Time",
+    cost: "Cost",
+    saving: "Saving",
+    sportAddedSuccess: "Sport added successfully",
     owner: "Owner",
     verified_is: "Verified",
     file_path: "File Path",
@@ -735,6 +741,12 @@ const messages = {
   },
 
   ar: {
+    addNewSport: "إضافة رياضة جديدة",
+    select: "اختر",
+    time: "الوقت",
+    cost: "التكلفة",
+    saving: "الحفظ",
+    sportAddedSuccess: "تمت إضافة الرياضة بنجاح",
     owner: "المالك",
     verified_is: "تم التحقق",
     file_path: "مسار الملف",

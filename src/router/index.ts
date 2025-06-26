@@ -585,8 +585,8 @@ const routes: Array<RouteRecordRaw> = [
         name: "apps-request-clubs-all",
         component: () => import("@/views/apps/clubsRequests/show.vue"),
         meta: {
-          pageTitle: "request-clubs",
-          breadcrumbs: ["Apps", "request-clubs"],
+          pageTitle: "Request Clubs",
+          breadcrumbs: ["Apps", "Request Clubs"],
         },
       },
 

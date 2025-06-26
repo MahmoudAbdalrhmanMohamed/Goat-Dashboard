@@ -74,22 +74,12 @@
         <template v-slot:email="{ row: publisher }">{{
           publisher.email
         }}</template>
-        <!-- Year Column -->
-        <!-- <template v-slot:image="{ row: publisher }">
-          <img
-            :src="publisher.image || '/media/avatars/blank.png'"
-            :alt="publisher.name"
-            @error="
-              console.log('test');
-              publisher.image = '/media/avatars/blank.png';
-            "
-            class="w-40 h-40 rounded-full"
-          />
-        </template> -->
+
         <template v-slot:file_path="{ row: publisher }">
           <a
             :href="publisher.file_path"
             traget="_blank"
+            download
             class="block bg-blue-500 rounded-lg px-3 py-2 text-white hover:bg-yellow-500 transition-all duration-300 w-fit"
             >{{ $t("file") }}</a
           >
@@ -110,21 +100,12 @@
             aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
-              <router-link
-                class="menu-link px-3 w-full"
-                :to="`/apps/clubs/update/${publisher.id}`"
+              <a
+                @click="showContactDetails(publisher)"
+                class="menu-link px-3"
+                >{{ $t("view") }}</a
               >
-                {{ $t("edit") }}
-              </router-link>
             </div>
-            <!-- <div class="menu-item px-3">
-              <router-link
-                class="menu-link px-3 w-full"
-                :to="`/apps/clubs/${publisher.id}`"
-              >
-                {{ $t("view") }}
-              </router-link>
-            </div> -->
             <div class="menu-item px-3">
               <a
                 @click="deletePublisher(publisher.id)"
@@ -156,7 +137,7 @@ const selectedIds = ref([]);
 const search = ref("");
 const tableData = ref([]);
 const initPublishers = ref([]);
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const dataVal = ref();
 const initaialdataVal = ref();
 
@@ -269,6 +250,29 @@ const fetching = async (page = 1) => {
       customClass: { confirmButton: "btn btn-primary" },
     });
   }
+};
+
+const showContactDetails = (contact) => {
+  Swal.fire({
+    title: "Contact Details",
+    html: `
+      <div class="text-start">
+        <p><strong>Name:</strong> ${contact.name}</p>
+        <p><strong>Email:</strong> ${contact.email}</p>
+        <div><strong>File:</strong>
+          <a
+            href="${contact.file_path}"
+            traget="_blank"
+            download
+            class="inline-block cursor-pointer bg-blue-500 rounded-lg px-3 py-2 text-white hover:bg-yellow-500 transition-all duration-300 w-fit"
+            >${t("file")}</a
+          >
+          </div>
+      </div>
+    `,
+    confirmButtonText: "Close",
+    customClass: { confirmButton: "btn btn-primary" },
+  });
 };
 
 // Delete a single publisher
